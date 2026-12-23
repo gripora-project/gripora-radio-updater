@@ -339,21 +339,25 @@ def smoke(catalogue_path, result):
     finally:
         root.destroy()
     catalog.refresh()
-    # A release where there is one; Gripora has published snapshots only so far.
-    scripts = [r for r in catalog.releases if r["packageId"] == "lua-scripts"]
-    release = next((r for r in scripts if r["channel"] == "release"), scripts[0])
+    # The Lua Scripts where they are published, else the Ethos suite (gripora-lua-edgetx has no
+    # release yet); a release where there is one, else a snapshot.
+    package = next(p for p in ("lua-scripts", "ethos-suite") if any(r["packageId"] == p for r in catalog.releases))
+    offered = [r for r in catalog.releases if r["packageId"] == package]
+    release = next((r for r in offered if r["channel"] == "release"), offered[0])
     data = catalog.download(release)
     with tempfile.TemporaryDirectory() as directory:
         card = Path(directory)
-        populate(card, EDGE_CARD)
+        populate(card, EDGE_CARD if package == "lua-scripts" else ETHOS_CARD)
         store = CardStore(card)
         installer = Installer(catalog.policies, store)
         installer.install(release, data)
-        assert store.read("SCRIPTS/GR/settings.lua") == b"pilot settings"
-        assert store.read("MODELS/model.yml") == b"pilot model"
+        if package == "lua-scripts":
+            assert store.read("SCRIPTS/GR/settings.lua") == b"pilot settings"
+            assert store.read("MODELS/model.yml") == b"pilot model"
+        else:
+            assert store.read("models/model.bin") == b"pilot model"
         assert installer.pending() is None
-        # The packages name no version of their own (core.STALE_SCRIPTS_VERSION).
-        assert "lua-scripts" in recognise(store)["packages"]
+        assert package in recognise(store)["packages"]
     result.write_text(json.dumps(dict(metadata=len(catalog.releases), installed=release["asset"],
                                       source=catalog.source, checks="UI, direct HTTPS, archive, install, protected data, journal cleanup")),
                       encoding="utf-8")
