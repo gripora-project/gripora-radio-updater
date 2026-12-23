@@ -16,7 +16,7 @@ from zip_cache import ZipCache
 
 DATA = archive(LUA)
 RELEASE = dict(packageId="lua-scripts", tag="release/2.3.0", version="2.3.0", language="all", channel="release",
-               asset="wingflight-lua-edgetx-2.3.0.zip", file="packages/lua-scripts/wingflight-lua-edgetx-2.3.0.zip",
+               asset="gripora-lua-edgetx-2.3.0.zip", file="packages/lua-scripts/gripora-lua-edgetx-2.3.0.zip",
                size=len(DATA), sha256=sha(DATA))
 
 

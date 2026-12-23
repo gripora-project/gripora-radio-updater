@@ -6,8 +6,8 @@ import { sha256 } from "../dist/app/hash.js";
 import { zipFiles, luaFiles, ethosFiles } from "./fixtures.mjs";
 
 const samples = [
-  ["lua-scripts", "wingflight-lua-edgetx-1.0.0.zip", zipFiles(luaFiles)],
-  ["ethos-suite", "wingflight-lua-ethos-suite-1.0.0-en.zip", zipFiles(ethosFiles)]
+  ["lua-scripts", "gripora-lua-edgetx-1.0.0.zip", zipFiles(luaFiles)],
+  ["ethos-suite", "gripora-lua-ethos-suite-1.0.0-en.zip", zipFiles(ethosFiles)]
 ];
 const fixtures = await Promise.all(samples.map(async ([id, name, bytes], index) => {
   const repository = policies[id].repository;
@@ -76,7 +76,7 @@ test("every release with a digest is kept, newest test versions only, across lis
   const lua = fixtures[0];
   const at = (n) => new Date(Date.UTC(2026, 0, 1 + n)).toISOString();
   const release = (tag, n) => {
-    const name = "wingflight-lua-edgetx-" + tag.split("/")[1] + ".zip";
+    const name = "gripora-lua-edgetx-" + tag.split("/")[1] + ".zip";
     return { tag_name: tag, draft: false, published_at: at(n), assets: [{ id: 1000 + n, name, size: lua.bytes.length,
       digest: lua.release.assets[0].digest, browser_download_url: "https://github.com/" + lua.repository + "/releases/download/" + tag + "/" + name }] };
   };

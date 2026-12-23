@@ -31,29 +31,27 @@ def ethos_zip(root=""):
 def published():
     """A published release of the Lua Scripts as the catalogue would list it, and its ZIP, so these
     checks need no downloaded package."""
-    data = archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "9.8.7"'}))
+    data = archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "9.8.7"'}))
     return release_metadata(dict(packageId="lua-scripts", tag="release/9.8.7", version="9.8.7", language="all",
-        channel="release", asset="wingflight-lua-edgetx-9.8.7.zip", file="packages/lua-scripts/wingflight-lua-edgetx-9.8.7.zip",
+        channel="release", asset="gripora-lua-edgetx-9.8.7.zip", file="packages/lua-scripts/gripora-lua-edgetx-9.8.7.zip",
         size=len(data), sha256=sha(data))), data
 
 
 # Named real releases, read when a catalogue sync has downloaded them.
-# The Lua Scripts up to 0.0.46 name no version of their own (core.STALE_SCRIPTS_VERSION).
-REAL = [("lua-scripts", "packages/lua-scripts/wingflight-lua-edgetx-snapshot-0.0.46.zip", None),
-        ("ethos-suite", "packages/ethos-suite/wingflight-lua-ethos-suite-0.0.46-en.zip", "0.0.46")]
+REAL = [("ethos-suite", "packages/ethos-suite/gripora-lua-ethos-suite-0.0.5-en.zip", "0.0.5")]
 
 
-def published_ethos_zip(key="org.wingflight.ethos-suite", files=("wfsuite/**",), folder="wfsuite"):
-    """The layout of the published Wingflight Ethos ZIPs: the manifest at the ZIP root, beside wfsuite/."""
+def published_ethos_zip(key="org.gripora.ethos-suite", files=("grsuite/**",), folder="grsuite"):
+    """The layout of the published Gripora Ethos ZIPs: the manifest at the ZIP root, beside grsuite/."""
     manifest = '{"manifestVersion": 1, "key": "%s", "folder": "%s", "files": %s}' % (key, folder, str(list(files)).replace("'", '"'))
-    return archive(dict({"wfsuite/" + path: text for path, text in ETHOS.items()}, **{"ethos_lua_manifest.json": manifest}))
+    return archive(dict({"grsuite/" + path: text for path, text in ETHOS.items()}, **{"ethos_lua_manifest.json": manifest}))
 
 
 class PackageVersion(unittest.TestCase):
     def test_each_package_type_names_its_version(self):
         self.assertEqual(package_version("lua-scripts", archive(dict(LUA, **{
-            "SCRIPTS/WF/wf.lua": 'luaVersion = "2.3.0-RC3"'}))), "2.3.0-RC3")
-        for root in ("", "wfsuite/", "scripts/wfsuite/"):
+            "SCRIPTS/GR/gr.lua": 'luaVersion = "2.3.0-RC3"'}))), "2.3.0-RC3")
+        for root in ("", "grsuite/", "scripts/grsuite/"):
             with self.subTest(root=root):
                 files = {root + path: text for path, text in ETHOS.items()}
                 files[root + "main.lua"] = 'major = 2\nminor = 3\nrevision = 1\nsuffix = "20260908"'
@@ -65,8 +63,8 @@ class PackageVersion(unittest.TestCase):
         self.assertEqual(package_version("ethos-suite", published_ethos_zip()), "1.0.0")
 
     def test_the_version_inherited_from_rotorflight_names_none(self):
-        self.assertIsNone(package_version("lua-scripts", archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "2.3.0"'}))))
-        self.assertEqual(package_version("lua-scripts", archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "2.3.0.1"'}))), "2.3.0.1")
+        self.assertIsNone(package_version("lua-scripts", archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "2.3.0"'}))))
+        self.assertEqual(package_version("lua-scripts", archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "2.3.0.1"'}))), "2.3.0.1")
 
     def test_the_real_releases_name_their_own_version(self):
         found = [(package, CATALOGUE.parent / file, version) for package, file, version in REAL if (CATALOGUE.parent / file).is_file()]
@@ -78,14 +76,14 @@ class PackageVersion(unittest.TestCase):
 
     def test_unreadable_versions_are_none(self):
         cases = {
-            "lua-scripts": archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": "no version here"})),
+            "lua-scripts": archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": "no version here"})),
             "ethos-suite": archive(dict(ETHOS, **{"main.lua": "return {}"})),
         }
         for package, data in cases.items():
             with self.subTest(package=package):
                 self.assertIsNone(package_version(package, data))
         self.assertIsNone(package_version("lua-scripts", b"not a zip"))
-        self.assertIsNone(package_version("lua-scripts", archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "../x"'}))),
+        self.assertIsNone(package_version("lua-scripts", archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "../x"'}))),
                           "a name the record cannot hold is no version")
 
 
@@ -115,43 +113,43 @@ class Examine(unittest.TestCase):
     def test_the_package_of_a_published_release_is_taken_from_the_catalogue_whatever_its_layout(self):
         # A published release is that release even where the layout alone would name another
         # package: the former Package select would have taken it as whatever the pilot picked there.
-        data = ethos_zip("wfsuite/")
-        listed = release_metadata(dict(self.published, tag="release/9.9.0", version="9.9.0", asset="wingflight-lua-edgetx-9.9.0.zip",
-                                       file="packages/lua-scripts/wingflight-lua-edgetx-9.9.0.zip", size=len(data), sha256=sha(data)))
+        data = ethos_zip("grsuite/")
+        listed = release_metadata(dict(self.published, tag="release/9.9.0", version="9.9.0", asset="gripora-lua-edgetx-9.9.0.zip",
+                                       file="packages/lua-scripts/gripora-lua-edgetx-9.9.0.zip", size=len(data), sha256=sha(data)))
         self.assertEqual(detect_packages(self.policies, names(data)), ["ethos-suite"])
         found, check = examine_local_zip(self.policies, "EdgeTX", "chosen.zip", data, "", [listed])
         self.assertEqual((found["packageId"], check), ("lua-scripts", "official"))
         # A published Ethos release on the EdgeTX tab is refused with the tab it belongs to.
-        ethos = ethos_zip("scripts/wfsuite/")
+        ethos = ethos_zip("scripts/grsuite/")
         release = release_metadata(dict(packageId="ethos-suite", tag="release/2.3.1", version="2.3.1", language="en", channel="release",
-                                        asset="wingflight-lua-ethos-suite-2.3.1-en.zip",
-                                        file="packages/ethos-suite/wingflight-lua-ethos-suite-2.3.1-en.zip", size=len(ethos), sha256=sha(ethos)))
-        self.refused("error.localOtherTab", "EdgeTX", ethos, releases=[release], name="Wingflight Suite for Ethos", system="Ethos")
+                                        asset="gripora-lua-ethos-suite-2.3.1-en.zip",
+                                        file="packages/ethos-suite/gripora-lua-ethos-suite-2.3.1-en.zip", size=len(ethos), sha256=sha(ethos)))
+        self.refused("error.localOtherTab", "EdgeTX", ethos, releases=[release], name="Gripora Suite for Ethos", system="Ethos")
 
     def test_the_package_is_detected_from_the_layout_of_a_zip_that_is_no_published_release(self):
         # The case of a pilot who chose the Lua Scripts ZIP while the former Package select said another package.
-        data = archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "2.3.0.1"'}))
-        found, check = examine_local_zip(self.policies, "EdgeTX", "wingflight-lua-edgetx-2.3.0.1.zip", data, "", self.releases)
+        data = archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "2.3.0.1"'}))
+        found, check = examine_local_zip(self.policies, "EdgeTX", "gripora-lua-edgetx-2.3.0.1.zip", data, "", self.releases)
         self.assertEqual((found["packageId"], found["version"], check), ("lua-scripts", "2.3.0.1", "unverified"))
         found, _ = examine_local_zip(self.policies, "Ethos", "ethos.zip", published_ethos_zip(), "", self.releases)
         self.assertEqual((found["packageId"], found["version"]), ("ethos-suite", "1.0.0"))
-        for root in ("", "wfsuite/", "scripts/wfsuite/"):
+        for root in ("", "grsuite/", "scripts/grsuite/"):
             with self.subTest(root=root):
                 found, _ = examine_local_zip(self.policies, "Ethos", "ethos.zip", ethos_zip(root), "", self.releases)
                 self.assertEqual((found["packageId"], found["version"]), ("ethos-suite", "1.0.0"))
 
     def test_a_package_of_the_other_system_is_refused_with_the_tab_it_belongs_to(self):
-        self.refused("error.localOtherTab", "EdgeTX", ethos_zip(), name="Wingflight Suite for Ethos", system="Ethos")
-        self.refused("error.localOtherTab", "Ethos", archive(LUA), name="Wingflight Lua Scripts", system="EdgeTX")
+        self.refused("error.localOtherTab", "EdgeTX", ethos_zip(), name="Gripora Suite for Ethos", system="Ethos")
+        self.refused("error.localOtherTab", "Ethos", archive(LUA), name="Gripora Lua Scripts", system="EdgeTX")
         self.refused("error.hashMismatch", "EdgeTX", ethos_zip(), "0" * 64)  # the entered SHA-256 first, as before
 
     def test_a_zip_that_is_no_known_package_or_more_than_one_is_refused_naming_what_was_found(self):
         self.refused("error.localUnknown", "EdgeTX", archive({"README.md": "x", "SCRIPTS/TOOLS/other.lua": "y"}),
-                     packages="Wingflight Lua Scripts, Wingflight Suite for Ethos", found="README.md, SCRIPTS")
-        self.refused("error.localUnknown", "EdgeTX", archive({"SCRIPTS/TOOLS/wf.lua": "tool"}))  # half of the Lua Scripts
-        self.refused("error.localUnknown", "Ethos", archive({"main.lua": "a", "wfsuite/main.lua": "b"}))  # two Ethos roots
+                     packages="Gripora Lua Scripts, Gripora Suite for Ethos", found="README.md, SCRIPTS")
+        self.refused("error.localUnknown", "EdgeTX", archive({"SCRIPTS/TOOLS/gr.lua": "tool"}))  # half of the Lua Scripts
+        self.refused("error.localUnknown", "Ethos", archive({"main.lua": "a", "grsuite/main.lua": "b"}))  # two Ethos roots
         self.refused("error.localAmbiguous", "EdgeTX", archive(dict(ETHOS, **LUA)),
-                     packages="Wingflight Lua Scripts, Wingflight Suite for Ethos")
+                     packages="Gripora Lua Scripts, Gripora Suite for Ethos")
         self.refused("error.localUnreadable", "EdgeTX", b"not a zip at all, long enough to be read")
 
     def test_the_real_releases_are_detected_as_their_own_package(self):
@@ -163,7 +161,7 @@ class Examine(unittest.TestCase):
                 self.assertEqual(detect_packages(self.policies, names(path.read_bytes())), [package])
 
     def test_empty_hash_and_no_match_is_marked_unverified(self):
-        data = archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "9.9.9"'}))
+        data = archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "9.9.9"'}))
         found, check = examine_local_zip(self.policies, "EdgeTX", "mine.zip", data, "", self.releases)
         self.assertEqual(check, "unverified")
         self.assertIs(found["unverified"], True)
@@ -283,25 +281,25 @@ class LocalZipWindow(unittest.TestCase):
 
     def test_no_match_warns_and_cancel_installs_nothing(self):
         self.answer = False
-        before = self.app.store.read("SCRIPTS/WF/old.lua")
-        self.install(archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "9.9.9"'})), "")
+        before = self.app.store.read("SCRIPTS/GR/old.lua")
+        self.install(archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "9.9.9"'})), "")
         self.assertEqual(len(self.questions), 1)
         message, options = self.questions[0]
         self.assertTrue(message.startswith(i18n.t("local.unverified")), message)
         self.assertIn("9.9.9", message)
         self.assertEqual(options.get("default"), "no", "No is the default answer")
-        self.assertIn("Package: Wingflight Lua Scripts\nVersion: 9.9.9", self.app.local_found.get())
+        self.assertIn("Package: Gripora Lua Scripts\nVersion: 9.9.9", self.app.local_found.get())
         self.assertIn(i18n.t("local.unverified"), self.app.local_found.get())
         self.assertIn(i18n.t("local.cancelled"), self.log())
         self.assertNotIn("verified and installed", self.log())
-        self.assertIsNone(self.app.store.read("WFUPDATE/transaction.json"))
-        self.assertEqual(self.app.store.read("SCRIPTS/WF/old.lua"), before, "nothing on the card changed")
+        self.assertIsNone(self.app.store.read("GRUPDATE/transaction.json"))
+        self.assertEqual(self.app.store.read("SCRIPTS/GR/old.lua"), before, "nothing on the card changed")
         self.assertIsNone(Installer(self.app.catalog.policies, self.app.store).pending())
 
     def test_no_match_confirmed_installs_and_never_says_verified(self):
-        self.install(archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "9.9.9"'})), "")
+        self.install(archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "9.9.9"'})), "")
         self.assertEqual(self.errors, [])
-        self.assertIn("9.9.9", self.app.store.read("SCRIPTS/WF/wf.lua").decode())
+        self.assertIn("9.9.9", self.app.store.read("SCRIPTS/GR/gr.lua").decode())
         self.assertIn(i18n.t("local.doneUnverified"), self.log())
         self.assertNotIn("verified and installed", self.log())
 
@@ -314,13 +312,13 @@ class LocalZipWindow(unittest.TestCase):
         self.assertIn(release["version"], message)
         self.assertIn(i18n.t("local.checkOfficial"), self.app.local_found.get())
         self.assertIn(i18n.t("local.done"), self.log())
-        self.assertIn(release["version"], self.app.store.read("SCRIPTS/WF/wf.lua").decode())
+        self.assertIn(release["version"], self.app.store.read("SCRIPTS/GR/gr.lua").decode())
 
     def test_a_wrong_hash_is_refused_before_any_question(self):
         self.install(archive(LUA), "0" * 64)
         self.assertEqual(self.questions, [])
         self.assertEqual(self.errors, [i18n.t("error.hashMismatch")])
-        self.assertIsNone(self.app.store.read("WFUPDATE/transaction.json"))
+        self.assertIsNone(self.app.store.read("GRUPDATE/transaction.json"))
 
     def test_cancel_at_the_checksum_prompt_does_nothing(self):
         self.install(archive(LUA), None)
@@ -335,26 +333,26 @@ class LocalZipWindow(unittest.TestCase):
     def test_the_detected_package_is_shown_and_named_in_the_question(self):
         # A Lua Scripts ZIP with no package to choose: the case the former Package select refused only at the install.
         self.answer = False
-        self.install(archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "2.3.0.1"'})), "")
+        self.install(archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "2.3.0.1"'})), "")
         self.assertEqual(self.errors, [])
-        self.assertTrue(self.app.local_found.get().startswith("Package: Wingflight Lua Scripts\nVersion: 2.3.0.1\n"),
+        self.assertTrue(self.app.local_found.get().startswith("Package: Gripora Lua Scripts\nVersion: 2.3.0.1\n"),
                         self.app.local_found.get())
-        self.assertIn("Wingflight Lua Scripts 2.3.0.1", self.questions[0][0])
-        self.assertIn("Local ZIP: Wingflight Lua Scripts 2.3.0.1.", self.log())
+        self.assertIn("Gripora Lua Scripts 2.3.0.1", self.questions[0][0])
+        self.assertIn("Local ZIP: Gripora Lua Scripts 2.3.0.1.", self.log())
 
     def test_a_suite_zip_is_detected_and_installed(self):
         self.install(archive(SUITE), "")
         self.assertEqual(self.errors, [])
-        self.assertIn("Wingflight Lua Scripts 1.0.0", self.questions[0][0])
+        self.assertIn("Gripora Lua Scripts 1.0.0", self.questions[0][0])
         self.assertEqual(recognise(self.app.store)["packages"]["lua-scripts"][0], "1.0.0")
 
     def test_an_ethos_zip_on_the_edgetx_tab_is_refused_with_the_tab_before_any_question(self):
         self.install(archive(ETHOS), "")
         self.assertEqual(self.questions, [])
-        self.assertEqual(self.errors, [i18n.t("error.localOtherTab", name="Wingflight Suite for Ethos", system="Ethos")])
+        self.assertEqual(self.errors, [i18n.t("error.localOtherTab", name="Gripora Suite for Ethos", system="Ethos")])
         self.assertIn("switch to the Ethos tab", self.errors[0])
         self.assertEqual(self.app.local_found.get(), "")
-        self.assertIsNone(self.app.store.read("WFUPDATE/transaction.json"))
+        self.assertIsNone(self.app.store.read("GRUPDATE/transaction.json"))
 
     def test_an_unknown_zip_is_refused_before_any_question(self):
         self.install(archive({"README.md": "x"}), "")
@@ -362,10 +360,10 @@ class LocalZipWindow(unittest.TestCase):
         self.assertEqual(len(self.errors), 1)
         self.assertTrue(self.errors[0].startswith("This ZIP is not a package the updater knows"), self.errors[0])
         self.assertIn("README.md", self.errors[0])
-        self.assertIsNone(self.app.store.read("WFUPDATE/transaction.json"))
+        self.assertIsNone(self.app.store.read("GRUPDATE/transaction.json"))
 
     def test_an_unreadable_version_shows_unknown(self):
-        data = archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": "no version"}))
+        data = archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": "no version"}))
         self.answer = False
         self.install(data, sha(data))
         self.assertIn("Version: unknown", self.app.local_found.get())

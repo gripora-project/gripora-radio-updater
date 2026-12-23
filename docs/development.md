@@ -36,7 +36,7 @@ npm run package:desktop
 - `npm run package:desktop -- --bundle-packages`, after a full catalogue sync, builds an offline version that contains the packages.
 - The app's option `--check-tls` reports whether HTTPS works with the system's certificates.
 
-The archive names carry the version. A snapshot's also name its commit, for example `wingflight-updater-0.1.7-snapshot-00e57a7-windows-x64.zip`.
+The archive names carry the version. A snapshot's also name its commit, for example `gripora-updater-0.1.7-snapshot-00e57a7-windows-x64.zip`.
 
 ## Tests
 

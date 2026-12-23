@@ -58,7 +58,7 @@ test("an install onto a card whose folders use other casing (as Windows shows th
   assert.equal((await recognise(store)).system, "EdgeTX");
   const zip = zipFiles(luaFiles);
   await installPackage(store, localRelease("lua-scripts", zip), zip);
-  assert.equal(new TextDecoder().decode(await store.read("SCRIPTS/WF/wf.lua")), 'luaVersion = "1.0.0"');
+  assert.equal(new TextDecoder().decode(await store.read("SCRIPTS/GR/gr.lua")), 'luaVersion = "1.0.0"');
   assert.equal(new TextDecoder().decode(await store.read("MODELS/model.yml")), "pilot model");
   assert.equal(new TextDecoder().decode(await store.read("SCRIPTS/TOOLS/other.lua")), "other tool");
 });

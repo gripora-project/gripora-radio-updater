@@ -3,7 +3,7 @@
 export interface DesktopBuild { system: "windows" | "macos" | "linux"; arch: string; name: string; url: string; size: number }
 export interface DesktopRelease { tag: string; name: string; prerelease: boolean; url: string; builds: DesktopBuild[] }
 
-const ASSET = /^wingflight-updater-.+-(windows|macos|linux)-([a-z0-9_]+)\.zip$/;
+const ASSET = /^gripora-updater-.+-(windows|macos|linux)-([a-z0-9_]+)\.zip$/;
 
 const onGithub = (url: unknown): url is string => typeof url === "string" && url.startsWith("https://github.com/");
 
@@ -17,7 +17,7 @@ function asRelease(release: any): DesktopRelease | null {
   }
   if (!builds.length) return null;
   return { tag: release.tag_name, name: release.name || release.tag_name, prerelease: !!release.prerelease,
-    url: onGithub(release.html_url) ? release.html_url : "https://github.com/WingFlight/wingflight-radio-updater/releases", builds };
+    url: onGithub(release.html_url) ? release.html_url : "https://github.com/gripora-project/gripora-radio-updater/releases", builds };
 }
 
 /** The newest final release that has builds, else the newest snapshot that has builds (one

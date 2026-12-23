@@ -1,19 +1,19 @@
-# Wingflight Radio Updater
+# Gripora Radio Updater
 
-Installs and updates the Wingflight software on a radio's SD card:
+Installs and updates the Gripora software on a radio's SD card:
 
-- Wingflight Suite for Ethos
-- Wingflight Lua Scripts for EdgeTX
+- Gripora Suite for Ethos
+- Gripora Lua Scripts for EdgeTX (offered once [gripora-lua-edgetx](https://github.com/gripora-project/gripora-lua-edgetx) publishes a release)
 
 ## Web page
 
-Open https://radio-updater.wingflight.org/, connect the radio in USB storage mode, choose its card and install.
+Open https://radio-updater.gripora.org/, connect the radio in USB storage mode, choose its card and install.
 
 Writing to the card needs a Chromium-based browser such as Chrome, Edge or Opera. In other browsers the page checks a release and downloads the ZIP to unpack by hand.
 
 ## Desktop app
 
-Download the archive for your computer from the [releases](https://github.com/WingFlight/wingflight-radio-updater/releases), unzip it and start the app.
+Download the archive for your computer from the [releases](https://github.com/gripora-project/gripora-radio-updater/releases), unzip it and start the app.
 
 | System | Notes |
 |---|---|
@@ -25,7 +25,7 @@ The desktop app finds the radio's card by itself. It can also install a branch, 
 
 ## Good to know
 
-- Models, preferences and logs stay as they are. The folders of a package are replaced as a whole; the Lua Scripts' `SCRIPTS/WF/settings.lua` is kept.
+- Models, preferences and logs stay as they are. The folders of a package are replaced as a whole; the Lua Scripts' `SCRIPTS/GR/settings.lua` is kept.
 - Every release download is checked against its published SHA-256 before anything is written to the card. A development build is packed on your computer from the downloaded source, which has no published checksum.
 - An interrupted installation can be resumed: connect the card again and choose **Resume installation**. If the updater asks for the original ZIP, choose **Resume using original ZIP**.
 - The newest version in the installed language is preselected, and each package says whether an update is available. Release candidates and snapshots are listed after ticking **Include test versions**; they are preselected only where no release is offered, or where the card already holds something newer than the releases offered.

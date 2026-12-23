@@ -7,8 +7,8 @@ import { luaFiles, zipFiles } from "./fixtures.mjs";
 
 const bytes = zipFiles(luaFiles), base = new URL("https://updater.example/");
 const release = { packageId: "lua-scripts", tag: "release/2.3.0", version: "2.3.0", language: "all", channel: "release",
-  asset: "wingflight-lua-edgetx-2.3.0.zip", file: "packages/lua-scripts/wingflight-lua-edgetx-2.3.0.zip", size: bytes.length, sha256: await sha256(bytes) };
-const next = { ...release, tag: "release/2.4.0", version: "2.4.0", asset: "wingflight-lua-edgetx-2.4.0.zip", file: "packages/lua-scripts/wingflight-lua-edgetx-2.4.0.zip" };
+  asset: "gripora-lua-edgetx-2.3.0.zip", file: "packages/lua-scripts/gripora-lua-edgetx-2.3.0.zip", size: bytes.length, sha256: await sha256(bytes) };
+const next = { ...release, tag: "release/2.4.0", version: "2.4.0", asset: "gripora-lua-edgetx-2.4.0.zip", file: "packages/lua-scripts/gripora-lua-edgetx-2.4.0.zip" };
 
 /** Answers each request with the next of `answers` (the last one again); a function is called. */
 async function served(answers, work) {
@@ -73,13 +73,13 @@ test("a kept ZIP is used only while its SHA-256 matches; the last one per packag
   assert.deepEqual(run.value.bytes, bytes);
   assert.deepEqual([run.calls, kept], [0, 1]);
   // Damaged where it is kept: dropped and downloaded again.
-  const zips = box.boxes.get("wingflight-updater-zips"), [address] = zips.keys();
+  const zips = box.boxes.get("gripora-updater-zips"), [address] = zips.keys();
   zips.set(address, bytes.slice(0, 30).buffer);
   run = await served([whole], () => get(release));
   assert.deepEqual(run.value.bytes, bytes);
   assert.deepEqual([run.calls, kept], [1, 1]);
   // Another version of the package takes its place (here with bytes of its own).
-  const newer = zipFiles({ ...luaFiles, "SCRIPTS/WF/extra.lua": "new" });
+  const newer = zipFiles({ ...luaFiles, "SCRIPTS/GR/extra.lua": "new" });
   const second = { ...next, size: newer.length, sha256: await sha256(newer) };
   await served([() => new Response(newer)], () => get(second));
   assert.equal(zips.size, 1);
@@ -90,12 +90,12 @@ test("a kept ZIP is used only while its SHA-256 matches; the last one per packag
 });
 
 test("two pages that keep different versions of a package at once leave one of them", async () => {
-  const box = storage(), newer = zipFiles({ ...luaFiles, "SCRIPTS/WF/extra.lua": "new" });
+  const box = storage(), newer = zipFiles({ ...luaFiles, "SCRIPTS/GR/extra.lua": "new" });
   const second = { ...next, size: newer.length, sha256: await sha256(newer) };
   await Promise.all([new ZipCache(box).put(release, bytes), new ZipCache(box).put(second, newer)]);
   const cache = new ZipCache(box), kept = [await keptArchive(release, cache), await keptArchive(second, cache)];
   assert.equal(kept.filter(Boolean).length, 1);
-  assert.equal(box.boxes.get("wingflight-updater-zips").size, 1);
+  assert.equal(box.boxes.get("gripora-updater-zips").size, 1);
 });
 
 test("a ZIP that cannot be kept leaves the one before", async () => {

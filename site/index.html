@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Wingflight Updater</title>
+  <title>Gripora Updater</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="images/favicon-192.png" sizes="192x192">
@@ -13,7 +13,7 @@
   <script type="module" src="app/main.js"></script>
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner"><div class="wordmark"><img class="mark" src="images/favicon-192.png" alt="" width="34" height="34"><span>Wingflight</span></div><span class="top-subtitle" data-i18n="header.subtitle">Radio software updater</span><label class="language-switch"><span class="visually-hidden" data-i18n="header.language">Language</span><select id="ui-language"></select></label><button id="refresh-catalog" class="quiet" type="button" data-i18n="header.refresh">Refresh catalogue</button></div></header>
+  <header class="topbar"><div class="topbar-inner"><div class="wordmark"><img class="mark" src="images/favicon-192.png" alt="" width="34" height="34"><span>Gripora</span></div><span class="top-subtitle" data-i18n="header.subtitle">Radio software updater</span><label class="language-switch"><span class="visually-hidden" data-i18n="header.language">Language</span><select id="ui-language"></select></label><button id="refresh-catalog" class="quiet" type="button" data-i18n="header.refresh">Refresh catalogue</button></div></header>
   <main>
     <div class="intro"><h1 data-i18n="intro.title">Update your radio</h1><p data-i18n="intro.text">Choose your radio card, select the software and install verified packages.</p></div>
     <div id="notice" role="status" class="notice" hidden></div>
@@ -80,8 +80,8 @@
         <label class="test-toggle"><input type="checkbox" id="debug-log"> <span data-i18n="status.debugLog">Debug log: record every step in detail (for a problem report)</span></label>
       </details>
     </section>
-    <details class="help"><summary data-i18n="help.manualTitle">Manual ZIP installation</summary><p data-i18n="help.manualText">Use Download ZIP to verify and save a published package. For EdgeTX, back up your card and extract the software to its root, making sure the package's user/settings folders are preserved. For Ethos, use the Ethos Suite local-package installer or extract the app into scripts/wfsuite. Eject the card through the operating system when finished.</p></details>
+    <details class="help"><summary data-i18n="help.manualTitle">Manual ZIP installation</summary><p data-i18n="help.manualText">Use Download ZIP to verify and save a published package. For EdgeTX, back up your card and extract the software to its root, making sure the package's user/settings folders are preserved. For Ethos, use the Ethos Suite local-package installer or extract the app into scripts/grsuite. Eject the card through the operating system when finished.</p></details>
   </main>
-  <footer>Wingflight Updater <span id="updater-version">__UPDATER_VERSION__</span> &middot; <span data-i18n="footer.permission">Card access requires your permission.</span></footer>
+  <footer>Gripora Updater <span id="updater-version">__UPDATER_VERSION__</span> &middot; <span data-i18n="footer.permission">Card access requires your permission.</span></footer>
 </body>
 </html>

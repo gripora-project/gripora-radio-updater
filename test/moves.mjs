@@ -8,22 +8,22 @@ import { MemoryCard, MovingCard, zipFiles, localRelease, luaFiles, edgetxCard } 
 // left alone, and the temporary files are removed with progress; every interruption still resumes
 // or cancels as before. The other tests in test/central.mjs run on a card without move (copying).
 const files = { ...luaFiles };
-for (let i = 0; i < 8; i++) files["SCRIPTS/WF/MSP/module" + i + ".lua"] = "module " + i;
+for (let i = 0; i < 8; i++) files["SCRIPTS/GR/MSP/module" + i + ".lua"] = "module " + i;
 const zip = zipFiles(files), release = localRelease("lua-scripts", zip);
-const ENTRIES = ["SCRIPTS/TOOLS/wf.lua", "SCRIPTS/FUNCTIONS/wfbg.lua", "WIDGETS/WfStats/main.lua", "WIDGETS/WfTool/main.lua"];
-const PROTECTED = "SCRIPTS/WF/settings.lua";
+const ENTRIES = ["SCRIPTS/TOOLS/gr.lua", "SCRIPTS/FUNCTIONS/grbg.lua", "WIDGETS/GrStats/main.lua", "WIDGETS/GrTool/main.lua"];
+const PROTECTED = "SCRIPTS/GR/settings.lua";
 const code = Object.keys(files).filter((path) => !ENTRIES.includes(path) && path !== PROTECTED);
-const STAGING = "WFUPDATE/staging/";
+const STAGING = "GRUPDATE/staging/";
 
 async function assertInstalled(card) {
   for (const path of [...code, ...ENTRIES]) assert.equal(await card.text(path), files[path], path);
   assert.equal(await card.text(PROTECTED), "pilot settings");
   assert.equal(await pendingTransaction(card), null);
-  assert.equal(await card.kind("WFUPDATE"), null);
+  assert.equal(await card.kind("GRUPDATE"), null);
 }
 // Package content written to the card: not the journal, the space probe, nor the 1-byte check whether moving works.
-const contentWrites = (card) => card.operations.filter(([op, path]) => op === "write" && !path.startsWith("WFUPDATE/transaction.json") &&
-  path !== "WFUPDATE/reserve.bin" && !path.startsWith("WFUPDATE/native-writes/move-check/"));
+const contentWrites = (card) => card.operations.filter(([op, path]) => op === "write" && !path.startsWith("GRUPDATE/transaction.json") &&
+  path !== "GRUPDATE/reserve.bin" && !path.startsWith("GRUPDATE/native-writes/move-check/"));
 
 test("code is renamed from staging, entry files are copied, staging goes with progress", async () => {
   const card = await edgetxCard(MovingCard);
@@ -48,8 +48,8 @@ test("the entry copies are probed before the first removal, on a resume too", as
   card.operations = []; card.probed = null;
   await resumeInstallation(card);
   await assertInstalled(card);
-  const probe = card.operations.findIndex(([op, path]) => op === "write" && path === "WFUPDATE/reserve.bin");
-  const firstRemoval = card.operations.findIndex(([op, path]) => op === "remove" && !path.startsWith("WFUPDATE/"));
+  const probe = card.operations.findIndex(([op, path]) => op === "write" && path === "GRUPDATE/reserve.bin");
+  const firstRemoval = card.operations.findIndex(([op, path]) => op === "remove" && !path.startsWith("GRUPDATE/"));
   assert(probe >= 0 && probe < firstRemoval);
   assert.equal(card.probed, ENTRIES.reduce((sum, path) => sum + Buffer.byteLength(files[path]), 0));
 });
@@ -137,7 +137,7 @@ test("a damaged staged entry stops the resume before anything is removed", async
   const card = await edgetxCard(MovingCard);
   // Interrupted after the entries were restored: the last journal write ("complete") fails.
   card.fault = async (op, path) => {
-    if (op === "write" && path === "WFUPDATE/transaction.json" && await card.text(STAGING + ENTRIES[0]) !== null &&
+    if (op === "write" && path === "GRUPDATE/transaction.json" && await card.text(STAGING + ENTRIES[0]) !== null &&
         await card.text(ENTRIES[0]) === files[ENTRIES[0]] && (await card.text(path)).includes('"phase":"applying"')) {
       throw new Error("Card removed before the last journal write");
     }
@@ -159,8 +159,8 @@ test("a resume that has to copy checks the space first", async () => {
   card.operations = [];
   await resumeInstallation(card);
   await assertInstalled(card);
-  const probe = card.operations.findIndex(([op, path]) => op === "write" && path === "WFUPDATE/reserve.bin");
-  const firstCopy = card.operations.findIndex(([op, path]) => op === "write" && !path.startsWith("WFUPDATE/"));
+  const probe = card.operations.findIndex(([op, path]) => op === "write" && path === "GRUPDATE/reserve.bin");
+  const firstCopy = card.operations.findIndex(([op, path]) => op === "write" && !path.startsWith("GRUPDATE/"));
   assert(probe >= 0 && probe < firstCopy, "the probe is written before the first copy");
 });
 
@@ -181,8 +181,8 @@ test("a card where moving fails is found out before applying: copied, with the s
   await installPackage(card, release, zip);
   await assertInstalled(card);
   assert.equal(attempts, 1, "tried once, on the check file");
-  const probe = card.operations.findIndex(([op, path]) => op === "write" && path === "WFUPDATE/reserve.bin");
-  const firstRemoval = card.operations.findIndex(([op, path]) => op === "remove" && !path.startsWith("WFUPDATE/"));
+  const probe = card.operations.findIndex(([op, path]) => op === "write" && path === "GRUPDATE/reserve.bin");
+  const firstRemoval = card.operations.findIndex(([op, path]) => op === "remove" && !path.startsWith("GRUPDATE/"));
   assert(probe >= 0 && probe < firstRemoval, "the probe is written before anything installed is removed");
 });
 
@@ -202,7 +202,7 @@ test("a store that cannot move copies and keeps the probe", async () => {
   await installPackage(card, release, zip);
   await assertInstalled(card);
   assert(!card.operations.some(([op]) => op === "move"));
-  assert(card.operations.some(([op, path]) => op === "write" && path === "WFUPDATE/reserve.bin"));
+  assert(card.operations.some(([op, path]) => op === "write" && path === "GRUPDATE/reserve.bin"));
 });
 
 test("the same version again writes only the entry files and names the unchanged ones", async () => {
@@ -213,7 +213,7 @@ test("the same version again writes only the entry files and names the unchanged
     const events = [];
     await installPackage(card, release, zip, (event) => events.push(event));
     await assertInstalled(card);
-    const written = contentWrites(card).map(([, path]) => path).filter((path) => path !== "WFUPDATE/reserve.bin");
+    const written = contentWrites(card).map(([, path]) => path).filter((path) => path !== "GRUPDATE/reserve.bin");
     assert.deepEqual(written.sort(), [...ENTRIES, ...ENTRIES.map((path) => STAGING + path)].sort(), Card.name);
     assert.deepEqual(events.filter((event) => event.phase === "Unchanged files").map(({ done, total }) => [done, total]),
       [ [code.length, code.length + ENTRIES.length] ]);
@@ -296,7 +296,7 @@ test("the space to replace files of the same size is probed before the entry fil
   const entries = {};
   for (const path of ENTRIES) entries[path] = await card.text(path);
   const needed = ENTRIES.reduce((sum, path) => sum + size(path), 0) + same.map(size).sort((a, b) => b - a).slice(0, 4).reduce((sum, bytes) => sum + bytes, 0);
-  card.fault = (op, path, bytes) => { if (op === "write" && path === "WFUPDATE/reserve.bin" && bytes.length >= needed) throw new Error("Card full"); };
+  card.fault = (op, path, bytes) => { if (op === "write" && path === "GRUPDATE/reserve.bin" && bytes.length >= needed) throw new Error("Card full"); };
   await assert.rejects(installPackage(card, release, zip), /Card full/);
   card.fault = null;
   for (const path of ENTRIES) assert.equal(await card.text(path), entries[path], "the installed version still starts: " + path);
@@ -311,7 +311,7 @@ test("an unchanged file damaged during the run is written again from the package
   const card = await edgetxCard(MovingCard);
   await card.put(code[0], files[code[0]]);
   card.fault = async (op, path) => {
-    if (op === "write" && path === "WFUPDATE/transaction.json" && (await card.text(path) ?? "").includes('"phase":"ready"')) await card.put(code[0], "edited meanwhile");
+    if (op === "write" && path === "GRUPDATE/transaction.json" && (await card.text(path) ?? "").includes('"phase":"ready"')) await card.put(code[0], "edited meanwhile");
   };
   await installPackage(card, release, zip);
   card.fault = null;
@@ -344,9 +344,9 @@ test("on a card without the package every file is written straight to its place,
     await installPackage(card, release, zip, ({ phase }) => { if (!phases.includes(phase)) phases.push(phase); });
     card.read = Object.getPrototypeOf(card).read;
     for (const path of [...code, ...ENTRIES]) assert.equal(await card.text(path), files[path], path);
-    assert.equal(await card.kind("WFUPDATE"), null);
+    assert.equal(await card.kind("GRUPDATE"), null);
     const writes = contentWrites(card).map(([, path]) => path);
-    assert(!writes.some((path) => path.startsWith("WFUPDATE/")), "nothing goes through staging");
+    assert(!writes.some((path) => path.startsWith("GRUPDATE/")), "nothing goes through staging");
     assert(!card.operations.some(([op]) => op === "move"));
     assert.deepEqual([...writes].sort(), [...code, ...ENTRIES].sort(), "each file is written once");
     assert.deepEqual(writes.slice(-ENTRIES.length).sort(), [...ENTRIES].sort());
@@ -373,28 +373,28 @@ test("a direct installation that is interrupted is finished with the ZIP, and ke
   card.operations = [];
   await resumeInstallation(card, undefined, () => {}, async () => zip);
   for (const path of [...code, ...ENTRIES]) assert.equal(await card.text(path), files[path], path);
-  assert.equal(await card.kind("WFUPDATE"), null);
+  assert.equal(await card.kind("GRUPDATE"), null);
   const writes = contentWrites(card).map(([, path]) => path);
   assert(!placed.some((path) => writes.includes(path) || writes.includes(STAGING + path)), "files in place are not written again");
 });
 
 test("a space check left behind by an interruption is removed before Resume writes", async () => {
   const card = await emptyCard(MovingCard);
-  card.fault = (op, path) => { if (op === "remove" && path === "WFUPDATE/reserve.bin") throw new Error("Card removed"); };
+  card.fault = (op, path) => { if (op === "remove" && path === "GRUPDATE/reserve.bin") throw new Error("Card removed"); };
   await assert.rejects(installPackage(card, release, zip), /Card removed/);
   card.fault = null;
   assert.equal((await pendingTransaction(card)).phase, "staging");
-  assert.equal(await card.kind("WFUPDATE/reserve.bin"), "file");
+  assert.equal(await card.kind("GRUPDATE/reserve.bin"), "file");
   card.operations = [];
   await resumeInstallation(card, zip);
-  const gone = card.operations.findIndex(([op, path]) => op === "remove" && path === "WFUPDATE/reserve.bin");
+  const gone = card.operations.findIndex(([op, path]) => op === "remove" && path === "GRUPDATE/reserve.bin");
   const first = card.operations.findIndex(([op, path]) => op === "write" && path.startsWith(STAGING));
   assert(gone >= 0 && gone < first);
   assert.equal(await card.text(ENTRIES[0]), files[ENTRIES[0]]);
 });
 
 test("anything of the package on the card keeps the way through staging", async () => {
-  for (const path of [ENTRIES[0], ENTRIES[0] + "c", "SCRIPTS/WF/left.lua", "SCRIPTS/WF/MSP/test.lua/"]) {
+  for (const path of [ENTRIES[0], ENTRIES[0] + "c", "SCRIPTS/GR/left.lua", "SCRIPTS/GR/MSP/test.lua/"]) {
     const card = await emptyCard(MovingCard);
     // The last one: an empty folder named like a file of the package.
     if (path.endsWith("/")) { await card.put(path + "x", ""); await card.remove(path + "x"); card.operations = []; }
@@ -420,7 +420,7 @@ test("the journal refuses unchanged entry files and foreign paths", async () => 
     const card = await edgetxCard(MovingCard);
     const tx = { format: 1, phase: "ready", release, protectedCount: 1, unchanged,
       files: [...code, ...ENTRIES].map((path) => ({ path, size: files[path].length, sha256: "0".repeat(64) })) };
-    await card.put("WFUPDATE/transaction.json", JSON.stringify(tx));
+    await card.put("GRUPDATE/transaction.json", JSON.stringify(tx));
     await assert.rejects(pendingTransaction(card), /Invalid updater file record|Cannot read/);
   }
 });

@@ -7,8 +7,8 @@ import { arrayBuffer } from "./hash.js";
 import type { Release } from "./model.js";
 import { debug } from "./trace.js";
 
-// Not the service worker's prefix ("wingflight-updater@..."), whose old caches each new build removes.
-const NAME = "wingflight-updater-zips";
+// Not the service worker's prefix ("gripora-updater@..."), whose old caches each new build removes.
+const NAME = "gripora-updater-zips";
 const address = (release: Release) => "https://zips.invalid/" + release.packageId;
 
 export class ZipCache {

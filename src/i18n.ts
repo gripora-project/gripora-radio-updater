@@ -6,7 +6,7 @@ let base: Strings = {};
 let strings: Strings = {};
 let current = "en";
 export let languages: Record<string, string> = { en: "English" };
-const STORE = "wingflight-updater-language";
+const STORE = "gripora-updater-language";
 
 async function fetchJson(url: URL): Promise<Strings> {
   const response = await fetch(url);

@@ -45,7 +45,7 @@ function assetDigest(value: unknown): string | null {
 
 export async function discoverOfficialAssets(options: DiscoveryOptions = {}): Promise<OfficialAsset[]> {
   const request = options.fetcher ?? globalThis.fetch;
-  const headers = { Accept: "application/vnd.github+json", "User-Agent": "Wingflight-Updater",
+  const headers = { Accept: "application/vnd.github+json", "User-Agent": "Gripora-Updater",
     ...(options.token ? { Authorization: "Bearer " + options.token } : {}) };
   const assets: OfficialAsset[] = [];
   for (const policy of Object.values(policies)) {
@@ -90,7 +90,11 @@ export async function discoverOfficialAssets(options: DiscoveryOptions = {}): Pr
       used[channel]++;
       assets.push(...selected);
     }
-    if (assets.length === previousCount) throw new Error("No matching official release packages with the required metadata for " + policy.id);
+    // A repository that has published nothing yet offers nothing; one whose releases all fail to match
+    // (a renamed asset, a missing digest) is an error.
+    if (assets.length === previousCount && found.some((item) => item && !item.draft)) {
+      throw new Error("No matching official release packages with the required metadata for " + policy.id);
+    }
   }
   return assets;
 }

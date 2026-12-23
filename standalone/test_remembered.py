@@ -9,7 +9,7 @@ import i18n
 from app import App, catalogue_path
 from core import CardStore, Catalogue, recognise
 from development import Branch
-from self_test import ETHOS_CARD, populate
+from self_test import ETHOS_CARD, populate, with_snapshots
 
 
 class Remembered(unittest.TestCase):
@@ -30,7 +30,7 @@ class Remembered(unittest.TestCase):
         self.addCleanup(dialog.stop)
         i18n.load("en")
         i18n.store_setting("systemTab", "Ethos")  # the rows of the Ethos suite, which has languages
-        self.catalogue = Catalogue(catalogue_path())
+        self.catalogue = with_snapshots(Catalogue(catalogue_path()))
         # Two languages of one release, whatever the generated catalogue holds.
         first = next(row for row in self.catalogue.releases if row["packageId"] == "ethos-suite")
         self.catalogue.releases = [dict(first, tag="release/9.0.0", version="9.0.0", channel="release", language=language,

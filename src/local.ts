@@ -62,7 +62,7 @@ export async function packageVersion(id: PackageId, bytes: Uint8Array): Promise<
     };
     let found: string | null;
     if (id === "lua-scripts") {
-      found = scriptsVersion(await text("SCRIPTS/WF/wf.lua"));
+      found = scriptsVersion(await text("SCRIPTS/GR/gr.lua"));
     } else {
       const root = findEthosRoot(new Set(entries.keys()));
       found = root === null ? null : ethosVersion(await text(root + "main.lua")).version;

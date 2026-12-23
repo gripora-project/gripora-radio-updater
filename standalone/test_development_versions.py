@@ -13,7 +13,7 @@ import i18n
 from app import App, catalogue_path
 from core import CardStore, Catalogue, Installer, recognise
 from development import Branch, build_archive
-from self_test import EDGE_CARD, ETHOS_CARD, populate
+from self_test import EDGE_CARD, ETHOS_CARD, populate, with_snapshots
 from test_development import LUA, SHA, source_archive
 
 MASTER = Branch("master", SHA, default=True)
@@ -31,7 +31,7 @@ class DevelopmentVersions(unittest.TestCase):
         self.settings = tempfile.TemporaryDirectory()
         self.card = tempfile.TemporaryDirectory()
         populate(Path(self.card.name), EDGE_CARD)
-        catalogue = Catalogue(catalogue_path())
+        catalogue = with_snapshots(Catalogue(catalogue_path()))
         self.patches = [
             patch.object(i18n, "settings_path", lambda: Path(self.settings.name) / "settings.json"),
             # No network in these tests: the catalogue stays the bundled one, no card search, no update check.
@@ -88,11 +88,11 @@ class DevelopmentVersions(unittest.TestCase):
         return self.app.log.get("1.0", "end")
 
     def test_entries_only_with_test_versions_after_the_releases(self):
-        # Wingflight has published snapshots only so far: a release is added, which the row offers alone.
+        # Gripora has published snapshots only so far: a release is added, which the row offers alone.
         snapshot = next(r for r in self.app.catalog.releases if r["packageId"] == "lua-scripts")
         self.app.catalog.releases = self.app.catalog.releases + [dict(
             snapshot, tag="release/0.0.45", version="0.0.45", channel="release",
-            asset="wingflight-lua-edgetx-0.0.45.zip", file="packages/lua-scripts/wingflight-lua-edgetx-0.0.45.zip")]
+            asset="gripora-lua-edgetx-0.0.45.zip", file="packages/lua-scripts/gripora-lua-edgetx-0.0.45.zip")]
         self.app.render()
         with patch("app.discover_version_entries", return_value=ENTRIES) as discover:
             self.assertNotIn("master (1234567, 2026-12-01)", self.row().versions["values"])
@@ -236,7 +236,7 @@ class DevelopmentVersions(unittest.TestCase):
             self.assertEqual(self.row("ethos-suite").selected_development()[1], "de")
 
     def test_a_package_the_catalogue_cannot_download_is_left_out(self):
-        # Wingflight has one package per radio system, so the batch beside it is empty here.
+        # Gripora has one package per radio system, so the batch beside it is empty here.
         self.ethos_card()
         with patch("app.discover_version_entries", return_value=[]):
             self.tick_test_versions()  # the published snapshot is a test version
@@ -279,7 +279,7 @@ class DevelopmentVersions(unittest.TestCase):
                         and SHA[:12] in recognise(self.app.store)["packages"]["lua-scripts"][0])
         self.assertEqual(built, [("lua-scripts", MASTER, "all")], "the pinned commit, with the row's language")
         self.assertIsNone(Installer(self.app.catalog.policies, self.app.store).pending())
-        self.assertEqual(self.app.store.read("SCRIPTS/WF/settings.lua"), b"pilot settings")
+        self.assertEqual(self.app.store.read("SCRIPTS/GR/settings.lua"), b"pilot settings")
         self.assertIn("Building master 1234567", self.log())
         self.assertIn("Verifying installation", self.log())
 

@@ -524,7 +524,7 @@ function developmentNote() {
   const note = document.createElement("p"); note.className = "muted development-note";
   const link = document.createElement("a");
   link.textContent = t("packages.developmentLink");
-  link.href = desktopRelease ? "#desktop-panel" : "https://github.com/WingFlight/wingflight-radio-updater/releases";
+  link.href = desktopRelease ? "#desktop-panel" : "https://github.com/gripora-project/gripora-radio-updater/releases";
   if (!desktopRelease) link.rel = "noopener";
   note.append(t("packages.developmentNote") + " ", link);
   return note;
@@ -797,7 +797,7 @@ function showEthosState(state: "debug" | "left" | null) {
 let desktopRelease: DesktopRelease | null = null;
 async function loadDesktopRelease() {
   try {
-    const response = await fetch("https://api.github.com/repos/WingFlight/wingflight-radio-updater/releases?per_page=20",
+    const response = await fetch("https://api.github.com/repos/gripora-project/gripora-radio-updater/releases?per_page=20",
       { headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(15_000) });
     if (!response.ok) return;
     desktopRelease = pickRelease(await response.json());
@@ -868,7 +868,7 @@ button("switch-ethos").addEventListener("click", () => void runAction(async () =
 el("activity-log").addEventListener("toggle", () => { const log = el("activity-text"); log.scrollTop = log.scrollHeight; });
 button("save-log").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([activityHead.concat(activityLines).join("\n") + "\n"], { type: "text/plain" }));
-  const anchor = document.createElement("a"); anchor.href = url; anchor.download = "wingflight-updater-log.txt"; anchor.click();
+  const anchor = document.createElement("a"); anchor.href = url; anchor.download = "gripora-updater-log.txt"; anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 await loadLanguage(base).catch((error) => console.error(error));

@@ -1,5 +1,5 @@
 {
- "app.title": "Wingflight Updater",
+ "app.title": "Gripora Updater",
  "header.subtitle": "Radio software updater",
  "header.refresh": "Refresh catalogue",
  "header.development": "Master / Branches",
@@ -130,7 +130,7 @@
  "error.exactOriginal": "Choose the exact original ZIP.",
  "error.originalUnavailable": "Original ZIP unavailable in the catalogue. Choose the original file.",
  "help.manualTitle": "Manual ZIP installation",
- "help.manualText": "Use Download ZIP to verify and save a published package. For EdgeTX, back up your card and extract the software to its root, making sure the package's user/settings folders are preserved. For Ethos, use the Ethos Suite local-package installer or extract the app into scripts/wfsuite. Eject the card through the operating system when finished.",
+ "help.manualText": "Use Download ZIP to verify and save a published package. For EdgeTX, back up your card and extract the software to its root, making sure the package's user/settings folders are preserved. For Ethos, use the Ethos Suite local-package installer or extract the app into scripts/grsuite. Eject the card through the operating system when finished.",
  "footer.permission": "Card access requires your permission.",
  "development.title": "Development builds — Master and branches",
  "development.heading": "Build a development version from GitHub source",

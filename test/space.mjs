@@ -16,7 +16,7 @@ class FullCard extends MovingCard {
 }
 
 test("a full card names the space the whole installation needs, wherever the write failed", async () => {
-  for (const [where, phase] of Object.entries({ "WFUPDATE/staging/": "staging", "WFUPDATE/reserve.bin": "ready" })) {
+  for (const [where, phase] of Object.entries({ "GRUPDATE/staging/": "staging", "GRUPDATE/reserve.bin": "ready" })) {
     const card = await edgetxCard(FullCard);
     card.full = (path) => path.startsWith(where);
     const error = await installPackage(card, release, suite).catch((reason) => reason);
@@ -25,7 +25,7 @@ test("a full card names the space the whole installation needs, wherever the wri
     const tx = await pendingTransaction(card);
     assert.equal(tx.phase, phase);
     assert.equal(error.needed, spaceNeeded(tx));
-    assert.notEqual(await card.text("SCRIPTS/TOOLS/wf.lua"), null, "the old version is still complete");
+    assert.notEqual(await card.text("SCRIPTS/TOOLS/gr.lua"), null, "the old version is still complete");
     const again = await resumeInstallation(card, suite).catch((reason) => reason);
     assert(again instanceof SpaceError, "a Resume says the same: " + again);
     card.full = null;
@@ -36,7 +36,7 @@ test("a full card names the space the whole installation needs, wherever the wri
 
 test("the space counts whole clusters, the entry files twice and unchanged files only as far as they may be replaced", () => {
   const file = (path, size) => ({ path, size, sha256: "0".repeat(64) });
-  const tx = { release, files: [file("SCRIPTS/TOOLS/wf.lua", 1), ...Array.from({ length: 62 }, (_, i) => file("SCRIPTS/WF/" + i, 1))] };
+  const tx = { release, files: [file("SCRIPTS/TOOLS/gr.lua", 1), ...Array.from({ length: 62 }, (_, i) => file("SCRIPTS/GR/" + i, 1))] };
   assert.equal(spaceNeeded(tx), 2); // 64 clusters of 32 KiB
   tx.unchanged = tx.files.slice(1).map((record) => record.path);
   assert.equal(spaceNeeded(tx), 1);
@@ -46,14 +46,14 @@ test("the space counts whole clusters, the entry files twice and unchanged files
 
 test("where the browser copies instead of moving, the second copy is counted", async () => {
   // Large enough for the second copy to show in MB.
-  const big = zipFiles({ ...scriptsFiles, ...Object.fromEntries(Array.from({ length: 64 }, (_, i) => ["SCRIPTS/WF/many/" + i + ".lua", "file " + i])) });
+  const big = zipFiles({ ...scriptsFiles, ...Object.fromEntries(Array.from({ length: 64 }, (_, i) => ["SCRIPTS/GR/many/" + i + ".lua", "file " + i])) });
   const bigRelease = localRelease("lua-scripts", big);
   const noMove = (card) => { card.canMove = () => false; };
   const moveFails = (card) => { card.move = async () => { throw new Error("NotSupportedError"); }; };
-  for (const { where, prepare } of [{ where: "WFUPDATE/staging/", prepare: noMove }, { where: "WFUPDATE/reserve.bin", prepare: noMove },
-    { where: "WFUPDATE/staging/", prepare: moveFails }, { where: "WFUPDATE/reserve.bin", prepare: moveFails },
+  for (const { where, prepare } of [{ where: "GRUPDATE/staging/", prepare: noMove }, { where: "GRUPDATE/reserve.bin", prepare: noMove },
+    { where: "GRUPDATE/staging/", prepare: moveFails }, { where: "GRUPDATE/reserve.bin", prepare: moveFails },
     // Staging runs before moving was tried on this card, so nothing is known about it yet.
-    { where: "WFUPDATE/staging/", prepare: () => {} }]) {
+    { where: "GRUPDATE/staging/", prepare: () => {} }]) {
     const card = await edgetxCard(FullCard); prepare(card);
     card.full = (path) => path.startsWith(where);
     const error = await installPackage(card, bigRelease, big).catch((reason) => reason);
@@ -66,18 +66,18 @@ test("where the browser copies instead of moving, the second copy is counted", a
   }
   // Moving was tried and works: no second copy.
   const moves = await edgetxCard(FullCard);
-  moves.full = (path) => path === "WFUPDATE/reserve.bin";
+  moves.full = (path) => path === "GRUPDATE/reserve.bin";
   const probed = await installPackage(moves, bigRelease, big).catch((reason) => reason);
   assert.equal(probed.needed, spaceNeeded(await pendingTransaction(moves)));
   // A card without the package is written straight: no second copy.
   const card = new FullCard(); await card.put("RADIO/radio.yml", "board: tx16smk3\nsemver: 2.12.6\n"); noMove(card);
-  card.full = (path) => path.startsWith("SCRIPTS/WF/");
+  card.full = (path) => path.startsWith("SCRIPTS/GR/");
   const error = await installPackage(card, bigRelease, big).catch((reason) => reason);
   assert.equal(error.needed, spaceNeeded(await pendingTransaction(card)));
 });
 
 test("any other failed write keeps its own error", async () => {
   const card = await edgetxCard(MovingCard), write = card.write.bind(card);
-  card.write = async (path, bytes) => { if (path.startsWith("WFUPDATE/staging/")) throw new DOMException("gone", "NotFoundError"); await write(path, bytes); };
+  card.write = async (path, bytes) => { if (path.startsWith("GRUPDATE/staging/")) throw new DOMException("gone", "NotFoundError"); await write(path, bytes); };
   assert.equal((await installPackage(card, release, suite).catch((reason) => reason)).name, "NotFoundError");
 });

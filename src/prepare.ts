@@ -6,23 +6,23 @@ import { policyFor, protectedPath, validatePackagePaths } from "./policies.js";
 import { readZip } from "./zip.js";
 import { debug } from "./trace.js";
 
-/** The one folder of an Ethos ZIP that holds main.lua: the ZIP root, wfsuite/ or scripts/wfsuite/. */
+/** The one folder of an Ethos ZIP that holds main.lua: the ZIP root, grsuite/ or scripts/grsuite/. */
 export function ethosRoot(names: ReadonlySet<string>): string {
-  const roots = ["", "wfsuite/", "scripts/wfsuite/"].filter((dir) => names.has(dir + "main.lua"));
+  const roots = ["", "grsuite/", "scripts/grsuite/"].filter((dir) => names.has(dir + "main.lua"));
   if (roots.length !== 1) throw new Error("Ethos ZIP must contain a single recognised package root.");
   return roots[0];
 }
 
-/** The keys an Ethos manifest may carry: Wingflight builds up to 0.0.46 were written with RFSuite's. */
-const ETHOS_KEYS = ["org.wingflight.ethos-suite", "org.rotorflight.ethos-suite"];
+/** The key an Ethos manifest must carry. */
+const ETHOS_KEYS = ["org.gripora.ethos-suite"];
 const MANIFEST = "ethos_lua_manifest.json";
 
 /** An Ethos manifest names the package's folder and its files: inside the package root as "**", or at
- * the ZIP root beside wfsuite/ as "wfsuite/**" (as the published packages are built). */
+ * the ZIP root beside grsuite/ as "grsuite/**" (as the published packages are built). */
 function checkEthosManifest(metadata: Record<string, unknown>, atZipRoot: boolean): void {
   const files = metadata.files;
-  if (metadata.manifestVersion !== 1 || !ETHOS_KEYS.includes(metadata.key as string) || metadata.folder !== "wfsuite" ||
-      !Array.isArray(files) || files.length !== 1 || files[0] !== (atZipRoot ? "wfsuite/**" : "**")) {
+  if (metadata.manifestVersion !== 1 || !ETHOS_KEYS.includes(metadata.key as string) || metadata.folder !== "grsuite" ||
+      !Array.isArray(files) || files.length !== 1 || files[0] !== (atZipRoot ? "grsuite/**" : "**")) {
     throw new Error("Unsupported Ethos package manifest.");
   }
 }
@@ -33,11 +33,11 @@ export async function preparePackage(selection: Release, bytes: Uint8Array): Pro
   await assertArchive(release, bytes);
   const entries = readZip(bytes);
   let prefix = "";
-  // A manifest at the ZIP root beside wfsuite/ describes the package and is not installed.
+  // A manifest at the ZIP root beside grsuite/ describes the package and is not installed.
   let rootManifest: string | null = null;
   if (policy.id === "ethos-suite") {
     prefix = ethosRoot(new Set(entries.map((entry) => key(entry.name))));
-    for (const atZipRoot of prefix === "wfsuite/" ? [false, true] : [false]) {
+    for (const atZipRoot of prefix === "grsuite/" ? [false, true] : [false]) {
       const name = (atZipRoot ? "" : prefix) + MANIFEST;
       const manifest = entries.find((entry) => key(entry.name) === name);
       if (!manifest) continue;
@@ -51,7 +51,7 @@ export async function preparePackage(selection: Release, bytes: Uint8Array): Pro
     if (policy.id === "ethos-suite") {
       if (key(path) === rootManifest) return [];
       if (!key(path).startsWith(prefix)) throw new Error("Files outside the Ethos package root.");
-      path = "scripts/wfsuite/" + path.slice(prefix.length);
+      path = "scripts/grsuite/" + path.slice(prefix.length);
     }
     validPath(path);
     if (protectedPath(policy, path)) { protectedCount++; return []; }

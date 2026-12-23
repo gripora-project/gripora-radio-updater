@@ -1,4 +1,4 @@
-"""Wingflight's portable Python desktop updater."""
+"""Gripora's portable Python desktop updater."""
 from datetime import datetime
 from pathlib import Path
 import json
@@ -66,7 +66,7 @@ def read_zip(path):
 
 def open_github(url):
     """Open one of the pages the updater derives itself (release page, changelog); nothing else."""
-    if isinstance(url, str) and url.startswith("https://github.com/WingFlight/"):
+    if isinstance(url, str) and url.startswith("https://github.com/gripora-project/"):
         webbrowser.open(url)
         return True
     return False
@@ -444,7 +444,7 @@ class App:
             ttk.Label(header, image=self.mark, style="Wordmark.TLabel").pack(side="left")
         else:
             ttk.Label(header, text="RF", style="Mark.TLabel").pack(side="left")
-        ttk.Label(header, text="Wingflight", style="Wordmark.TLabel").pack(side="left", padx=(9, 14))
+        ttk.Label(header, text="Gripora", style="Wordmark.TLabel").pack(side="left", padx=(9, 14))
         tk.Frame(header, background=theme.CHROME_BORDER, width=1, height=20).pack(side="left", padx=(0, 14))
         ttk.Label(header, text=t("header.subtitle"), style="Subtitle.TLabel").pack(side="left")
         self.refresh_button = ttk.Button(header, text=t("header.refresh"), command=self.refresh, style="Chrome.TButton")
@@ -1543,7 +1543,7 @@ def single_instance():
     # Named per user, so another account's lock in a shared temp folder neither blocks nor fails this one.
     user = str(os.getuid()) if hasattr(os, "getuid") else (os.environ.get("USERNAME") or "user")
     try:
-        handle = open(Path(tempfile.gettempdir()) / f"wingflight-updater-{user}.lock", "a+b")
+        handle = open(Path(tempfile.gettempdir()) / f"gripora-updater-{user}.lock", "a+b")
     except OSError as error:
         raise RuntimeError(f"The updater cannot create its lock file: {error}") from error
     handle.seek(0, 2)
@@ -1560,11 +1560,11 @@ def single_instance():
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         handle.close()
-        raise RuntimeError("Another Wingflight Updater is running.")
+        raise RuntimeError("Another Gripora Updater is running.")
     return handle
 
 def main():
-    hosted = next((arg.split("=", 1)[1] for arg in sys.argv[1:] if arg.startswith("--catalog-url=")), os.environ.get("WINGFLIGHT_CATALOG_URL"))
+    hosted = next((arg.split("=", 1)[1] for arg in sys.argv[1:] if arg.startswith("--catalog-url=")), os.environ.get("GRIPORA_CATALOG_URL"))
     catalogue = Catalogue(catalogue_path(), hosted)
     catalogue.zips = ZipCache()
     i18n.load()

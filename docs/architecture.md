@@ -14,7 +14,7 @@ The two package policies in `src/policies.ts` list the only permitted roots, exa
 
 A download whose connection is lost is tried again after 1 and after 3 seconds. An HTTP error, a wrong size or a wrong SHA-256 is not, nor in the desktop app a refused certificate, which a browser does not tell apart from a lost connection. The last verified ZIP of each package is kept, in the web page in the browser's Cache API and in the desktop app in the user's cache folder. Each package has one place there, so two open pages or apps replace each other's ZIP and never remove both. It is used only after its size and SHA-256 were checked again, and by a Resume that needs the original ZIP; "Clear cache" deletes them. If the browser or the disk refuses to keep a ZIP, the installation goes on without it.
 
-Wingflight Lua Scripts settings (`SCRIPTS/WF/settings.lua`) are always excluded from copying and pruning. Ethos flat ZIPs and supported nested package roots map to scripts/wfsuite. The Ethos manifest, when present, is checked for its recognised package identity (`org.wingflight.ethos-suite`, or `org.rotorflight.ethos-suite` that Wingflight builds up to 0.0.46 carry) and layout: inside the package root with `files: ["**"]`, or at the ZIP root beside `wfsuite/` with `files: ["wfsuite/**"]`, as the published packages are built. A manifest at the ZIP root is not installed.
+Gripora Lua Scripts settings (`SCRIPTS/GR/settings.lua`) are always excluded from copying and pruning. Ethos flat ZIPs and supported nested package roots map to scripts/grsuite. The Ethos manifest, when present, is checked for its recognised package identity (`org.gripora.ethos-suite`) and layout: inside the package root with `files: ["**"]`, or at the ZIP root beside `grsuite/` with `files: ["grsuite/**"]`, as the published packages are built. A manifest at the ZIP root is not installed.
 
 The parser accepts stored and deflated standard ZIP entries with bounded input and expansion, matching local/central records and CRC32. It refuses traversal, invalid FAT filenames, case collisions, symlinks, encrypted or unsupported archive formats, mixed package layouts and content outside policy. ZIP authenticity ultimately depends on the reviewed release catalogue and trusted release publisher.
 
@@ -23,18 +23,18 @@ The parser accepts stored and deflated standard ZIP entries with bounded input a
 One rule decides which version a row preselects, whether the package starts ticked and what the row says about the version on the card: `preferredRelease`, `ticked` and `standing` in `src/selection.ts`, and the same functions in `standalone/core.py`. Both pass the cases in `test/selection-cases.json`.
 
 - A version or language chosen by hand stays while it is offered, until another card is chosen. Otherwise the newest version in the language on the card is preselected.
-- Versions are compared by their numbers, whatever their date: 2.3.0.1 is newer than 2.3.0, 0.2.10 newer than 0.2.9, and a release newer than its release candidates. A dated snapshot, a development build and a version that cannot be read have no rank: 2.3.1-20260908 of Wingflight Suite for Ethos was published before 2.3.0. No update is claimed for them, and such a version stays preselected where it is still offered.
+- Versions are compared by their numbers, whatever their date: 2.3.0.1 is newer than 2.3.0, 0.2.10 newer than 0.2.9, and a release newer than its release candidates. A dated snapshot, a development build and a version that cannot be read have no rank: 2.3.1-20260908 of Gripora Suite for Ethos was published before 2.3.0. No update is claimed for them, and such a version stays preselected where it is still offered.
 - A release is updated to releases only. Test versions count where no release is offered, or where the version on the card is newer than every release. With "Include test versions" ticked, a newer test version beside an up-to-date release is named, but not preselected.
 - The language is not changed by itself. A newer version without it is named; if no version offered has it, the list shows the newest one in another language: the one chosen before for that package, else English, else the first.
 - An installed package starts ticked, except where installing the preselected version could be a step back or would change the language: a newer version on the card, one that cannot be compared, no version in its language, or something about the installed package that could not be read, such as its language or its build. The row then says so. A version that cannot be read is named as such and stays ticked.
 - A tick set by hand belongs to what it was given for: that version or development branch in that language. If the row has to show something else, the rule above decides again; only for a package that is not on the card does the tick pass to another version in the same language. A tick taken away stays away.
 
-What is on the card comes from the package's own files: `luaVersion` in `SCRIPTS/WF/wf.lua` for the Lua Scripts, the version table in `scripts/wfsuite/main.lua` for the Ethos suite. Lua Scripts up to 0.0.46 carry `luaVersion = "2.3.0"`, inherited from Rotorflight; it names no Wingflight version and counts as none. The desktop app's own development builds also carry a record (`wingflight-build.json`), which counts also where the version file cannot be read.
+What is on the card comes from the package's own files: `luaVersion` in `SCRIPTS/GR/gr.lua` for the Lua Scripts, the version table in `scripts/grsuite/main.lua` for the Ethos suite. The Lua Scripts carry `luaVersion = "2.3.0"`, inherited from Rotorflight; it names no Gripora version and counts as none. The desktop app's own development builds also carry a record (`gripora-build.json`), which counts also where the version file cannot be read.
 
 A file that only describes a package does not stop the recognition of the card, nor the search for an unfinished installation that follows it. If such a file cannot be read, the card is asked for its name once more:
 
 - It is there: a version file still says that the package is installed, with an unknown version. If it was another file (language, build), nothing is claimed about the package and it is not ticked.
-- Something else has that name, such as a folder: it counts as not there. A `SCRIPTS/WF` without `wf.lua` is named as left over.
+- Something else has that name, such as a folder: it counts as not there. A `SCRIPTS/GR` without `gr.lua` is named as left over.
 - The name is gone, or the card does not answer: the recognition fails, since the card may have been removed.
 
 ## Standalone development packages
@@ -42,7 +42,7 @@ A file that only describes a package does not stop the recognition of the card, 
 The Python standalone resolves a public branch to its displayed immutable Git commit, downloads its source archive and uses built-in reviewed transformations. It does not execute build scripts from a downloaded source tree. The generated ZIP carries development provenance and a derived SHA-256, and is verified by the native installer before any card write. Locale compilation, source-derived audio resources, version identity and built-in theme index follow the source layout. Native recovery can regenerate the original exact commit and rejects different ZIP digests. Source branches with unresolved Ethos translation markers show explicit warnings. See docs/development-builds.md.
 ## Transaction
 
-All modifications take place on a recognised radio-card root. The current package transaction is stored in `WFUPDATE/transaction.json`, with its verified payload retained under `WFUPDATE/staging`.
+All modifications take place on a recognised radio-card root. The current package transaction is stored in `GRUPDATE/transaction.json`, with its verified payload retained under `GRUPDATE/staging`.
 
 | Phase | Meaning | Recovery |
 |---|---|---|

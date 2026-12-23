@@ -13,7 +13,7 @@ import core
 import i18n
 from app import App, catalogue_path, open_github
 from core import NOTES_MAX, Catalogue, CardStore, changelog_page, clean_notes, notes_for, recognise, release_page, sha, validate_notes
-from self_test import EDGE_CARD, LUA, archive, populate
+from self_test import EDGE_CARD, LUA, archive, populate, with_snapshots
 
 MARKUP = '<img src=x onerror="alert(1)"><script>alert(2)</script>\n## Changes\n- [a link](https://example.org/)'
 
@@ -44,20 +44,20 @@ class Notes(unittest.TestCase):
         self.assertEqual(notes_for(notes, "lua-scripts", "release/2.3.0"), ("notes", "Fixed"))
         self.assertEqual(notes_for(notes, "lua-scripts", "release/2.2.0"), ("empty", ""))
         self.assertEqual(notes_for(notes, "lua-scripts", "release/2.1.0"), ("missing", ""))
-        policy = {"repository": "WingFlight/wingflight-lua-edgetx"}
-        self.assertEqual(release_page(policy, "release/2.3.0"), "https://github.com/WingFlight/wingflight-lua-edgetx/releases/tag/release/2.3.0")
-        self.assertEqual(changelog_page(policy), "https://github.com/WingFlight/wingflight-lua-edgetx/blob/master/Releases.md")
+        policy = {"repository": "gripora-project/gripora-lua-edgetx"}
+        self.assertEqual(release_page(policy, "release/2.3.0"), "https://github.com/gripora-project/gripora-lua-edgetx/releases/tag/release/2.3.0")
+        self.assertEqual(changelog_page(policy), "https://github.com/gripora-project/gripora-lua-edgetx/blob/master/Releases.md")
 
     def test_the_github_listing_brings_the_body_without_another_request(self):
-        catalogue = Catalogue(catalogue_path())
+        catalogue = with_snapshots(Catalogue(catalogue_path()))
         data = archive(LUA)
         calls = []
 
         def answer(url, limit, timeout=20):
             calls.append(url)
             policy = next(p for p in catalogue.policies.values() if url.startswith(f"https://api.github.com/repos/{p['repository']}/releases?"))
-            name = {"lua-scripts": "wingflight-lua-edgetx-1.0.0.zip",
-                    "ethos-suite": "wingflight-lua-ethos-suite-1.0.0-en.zip"}[policy["id"]]
+            name = {"lua-scripts": "gripora-lua-edgetx-1.0.0.zip",
+                    "ethos-suite": "gripora-lua-ethos-suite-1.0.0-en.zip"}[policy["id"]]
             return json.dumps([{"tag_name": "release/1.0.0", "published_at": "2026-01-01T00:00:00Z",
                                 "body": "<script>x</script>\r\nNotes" if policy["id"] == "lua-scripts" else None,
                                 "assets": [{"id": 1, "name": name, "size": len(data), "digest": "sha256:" + sha(data),
@@ -73,7 +73,7 @@ class Notes(unittest.TestCase):
 
     def test_only_the_derived_github_pages_open(self):
         with patch("webbrowser.open") as opened:
-            self.assertTrue(open_github("https://github.com/WingFlight/wingflight-lua-edgetx/blob/master/Releases.md"))
+            self.assertTrue(open_github("https://github.com/gripora-project/gripora-lua-edgetx/blob/master/Releases.md"))
             for url in ("https://example.org/", "javascript:alert(1)", "https://github.com.evil/x", None):
                 self.assertFalse(open_github(url))
         self.assertEqual(opened.call_count, 1)
@@ -89,12 +89,12 @@ class NotesWindow(unittest.TestCase):
         self.settings = tempfile.TemporaryDirectory()
         self.card = tempfile.TemporaryDirectory()
         populate(Path(self.card.name), EDGE_CARD)
-        catalogue = Catalogue(catalogue_path())
-        # Two releases of the Lua Scripts, whatever the generated catalogue holds (Wingflight has
+        catalogue = with_snapshots(Catalogue(catalogue_path()))
+        # Two releases of the Lua Scripts, whatever the generated catalogue holds (Gripora has
         # published snapshots only so far).
         snapshot = next(r for r in catalogue.releases if r["packageId"] == "lua-scripts")
         lua = [dict(snapshot, tag=f"release/{version}", version=version, channel="release",
-                    asset=f"wingflight-lua-edgetx-{version}.zip", file=f"packages/lua-scripts/wingflight-lua-edgetx-{version}.zip")
+                    asset=f"gripora-lua-edgetx-{version}.zip", file=f"packages/lua-scripts/gripora-lua-edgetx-{version}.zip")
                for version in ("0.0.48", "0.0.47")]
         catalogue.releases = lua + catalogue.releases
         self.first, self.second = lua

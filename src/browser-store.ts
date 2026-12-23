@@ -89,7 +89,7 @@ interface Known {
    * final check opens every file by its name. */
   written: Map<string, FileSystemFileHandle>;
 }
-const inStaging = (path: string) => within(path, "WFUPDATE/staging");
+const inStaging = (path: string) => within(path, "GRUPDATE/staging");
 
 export class BrowserCardStore implements CardStore {
   readonly label: string;
@@ -408,7 +408,7 @@ export class BrowserCardStore implements CardStore {
 
   /** A retry walks the folder again from the card root: what an earlier attempt removed is not listed again. */
   async removeTree(path: string, removed: () => void): Promise<void> {
-    if (key(path) !== "wfupdate/staging" && key(path) !== "wfupdate/native-writes") throw new Error("Refusing recursive removal outside updater staging.");
+    if (key(path) !== "grupdate/staging" && key(path) !== "grupdate/native-writes") throw new Error("Refusing recursive removal outside updater staging.");
     try { return await settle("remove", path, () => this.removeTreeOnce(path, removed), undefined, this.fresh(path)); }
     finally { this.forget(path); }
   }

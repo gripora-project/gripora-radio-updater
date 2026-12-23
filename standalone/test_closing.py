@@ -24,7 +24,7 @@ class SlowStore(CardStore):
         self.reached, self.go = threading.Event(), threading.Event()
 
     def write(self, path, data):
-        if path.startswith("WFUPDATE/staging/"):
+        if path.startswith("GRUPDATE/staging/"):
             self.reached.set()
             self.go.wait(10)
         super().write(path, data)
@@ -202,7 +202,7 @@ class Closing(unittest.TestCase):
             self.app.worker(action, stop=threading.Event())
             self.wait(lambda: not self.app.busy)
             return self.errors[0]
-        self.assertIn("have the operating system check it", fail(ValueError("File verification failed: SCRIPTS/WF/wf.lua")))
+        self.assertIn("have the operating system check it", fail(ValueError("File verification failed: SCRIPTS/GR/gr.lua")))
         self.assertEqual(fail(ValueError("Select the root of a EdgeTX radio card.")), "Select the root of a EdgeTX radio card.")
 
     def test_which_errors_point_to_the_card(self):
@@ -212,12 +212,12 @@ class Closing(unittest.TestCase):
         for error, card in ((OSError(errno.EIO, "Input/output error"), True), (crc, True), (OSError(errno.ENOSPC, "No space left"), False)):
             self.assertFalse(may_be_card_fault(error), "the same error of a ZIP on the computer or of a download")
             with patch.object(store, "resolve", side_effect=error):
-                for action in (lambda: store.read("a.lua"), lambda: store.write("a.lua", b"1"), lambda: store.list(""), lambda: store.walk_tree("WFUPDATE/staging")):
+                for action in (lambda: store.read("a.lua"), lambda: store.write("a.lua", b"1"), lambda: store.list(""), lambda: store.walk_tree("GRUPDATE/staging")):
                     with self.assertRaises(OSError) as raised:
                         action()
                     self.assertIs(raised.exception, error)
                     self.assertEqual(may_be_card_fault(error), card)
-        self.assertFalse(may_be_card_fault(SourceMissing("File verification failed: WFUPDATE/staging/a")))
+        self.assertFalse(may_be_card_fault(SourceMissing("File verification failed: GRUPDATE/staging/a")))
 
 
 if __name__ == "__main__":

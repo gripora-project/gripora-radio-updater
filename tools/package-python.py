@@ -39,8 +39,8 @@ def main():
     (root / "artifacts").mkdir(exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix="python-desktop-", dir=root / "artifacts"))
     # The archive and the program in it both carry the version (a snapshot's also its commit):
-    # wingflight-updater-0.1.4-snapshot-6a8ee29-windows-x64.zip holds wingflight-updater-0.1.4-snapshot-6a8ee29.exe.
-    name = f"wingflight-updater-{file_label}"
+    # gripora-updater-0.1.4-snapshot-6a8ee29-windows-x64.zip holds gripora-updater-0.1.4-snapshot-6a8ee29.exe.
+    name = f"gripora-updater-{file_label}"
     base = f"{name}-{system_name}-{arch}"
     args = [sys.executable, "-m", "PyInstaller", "--onefile", "--noupx", "--clean",
             "--name", name, "--distpath", str(output), "--workpath", str(output / "build"),

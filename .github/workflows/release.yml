@@ -55,11 +55,11 @@ jobs:
             echo "The tag $GITHUB_REF_NAME moved to $tagged; this run built $GITHUB_SHA." >&2
             exit 1
           fi
-          mapfile -t files < <(find downloads -type f -name 'wingflight-updater-*' | sort)
+          mapfile -t files < <(find downloads -type f -name 'gripora-updater-*' | sort)
           [ "${#files[@]}" -eq 8 ] || { echo "Expected 8 desktop files, found ${#files[@]}." >&2; exit 1; }
           label=$(node tools/version.mjs --tag "$GITHUB_REF_NAME")
           prerelease=()
           case "$GITHUB_REF_NAME" in snapshot/*) prerelease=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Wingflight Updater $label" \
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Gripora Updater $label" \
             --notes-file downloads/release-notes/release-notes.md "${prerelease[@]}" \
             "${files[@]}"

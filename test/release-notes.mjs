@@ -53,7 +53,7 @@ test("the release listing's body comes along, without another request", async ()
   const fetcher = async (url) => {
     calls.push(String(url));
     const policy = Object.values(policies).find((entry) => String(url).startsWith("https://api.github.com/repos/" + entry.repository + "/releases?"));
-    const name = { "lua-scripts": "wingflight-lua-edgetx-1.0.0.zip", "ethos-suite": "wingflight-lua-ethos-suite-1.0.0-en.zip" }[policy.id];
+    const name = { "lua-scripts": "gripora-lua-edgetx-1.0.0.zip", "ethos-suite": "gripora-lua-ethos-suite-1.0.0-en.zip" }[policy.id];
     return Response.json([ { tag_name: "release/1.0.0", draft: false, published_at: "2026-01-01T00:00:00Z", body: policy.id === "lua-scripts" ? "<script>x</script>\r\nNotes" : null,
       assets: [ { id: 1, name, size: bytes.length, digest: "sha256:" + await sha256(bytes),
         browser_download_url: "https://github.com/" + policy.repository + "/releases/download/release/1.0.0/" + name } ] } ]);

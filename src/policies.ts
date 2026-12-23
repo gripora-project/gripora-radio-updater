@@ -3,23 +3,23 @@ import { key, within } from "./paths.js";
 
 export const policies: Record<PackageId, PackagePolicy> = {
   "lua-scripts": {
-    id: "lua-scripts", name: "Wingflight Lua Scripts", system: "EdgeTX",
-    repository: "WingFlight/wingflight-lua-edgetx",
-    replaceTrees: ["SCRIPTS/WF", "WIDGETS/WfStats", "WIDGETS/WfTool"],
+    id: "lua-scripts", name: "Gripora Lua Scripts", system: "EdgeTX",
+    repository: "gripora-project/gripora-lua-edgetx",
+    replaceTrees: ["SCRIPTS/GR", "WIDGETS/GrStats", "WIDGETS/GrTool"],
     mergeTrees: [],
     entryFiles: [
-      "SCRIPTS/TOOLS/wf.lua", "SCRIPTS/FUNCTIONS/wfbg.lua",
-      "WIDGETS/WfStats/main.lua", "WIDGETS/WfTool/main.lua"
+      "SCRIPTS/TOOLS/gr.lua", "SCRIPTS/FUNCTIONS/grbg.lua",
+      "WIDGETS/GrStats/main.lua", "WIDGETS/GrTool/main.lua"
     ],
-    protectedPaths: ["SCRIPTS/WF/settings.lua"],
-    requiredFiles: ["SCRIPTS/WF/wf.lua", "SCRIPTS/TOOLS/wf.lua"]
+    protectedPaths: ["SCRIPTS/GR/settings.lua"],
+    requiredFiles: ["SCRIPTS/GR/gr.lua", "SCRIPTS/TOOLS/gr.lua"]
   },
   "ethos-suite": {
-    id: "ethos-suite", name: "Wingflight Suite for Ethos", system: "Ethos",
-    repository: "WingFlight/wingflight-lua-ethos-suite",
-    replaceTrees: ["scripts/wfsuite"], mergeTrees: [],
-    entryFiles: ["scripts/wfsuite/main.lua"], protectedPaths: [],
-    requiredFiles: ["scripts/wfsuite/main.lua"]
+    id: "ethos-suite", name: "Gripora Suite for Ethos", system: "Ethos",
+    repository: "gripora-project/gripora-lua-ethos-suite",
+    replaceTrees: ["scripts/grsuite"], mergeTrees: [],
+    entryFiles: ["scripts/grsuite/main.lua"], protectedPaths: [],
+    requiredFiles: ["scripts/grsuite/main.lua"]
   }
 };
 
@@ -47,16 +47,16 @@ export function validatePackagePaths(policy: PackagePolicy, paths: readonly stri
 }
 
 /** The one folder of an Ethos ZIP that holds main.lua (names as `key()` gives them): the ZIP root,
- * wfsuite/ or scripts/wfsuite/; null when there is none or more than one. */
+ * grsuite/ or scripts/grsuite/; null when there is none or more than one. */
 export function findEthosRoot(names: ReadonlySet<string>): string | null {
-  const roots = ["", "wfsuite/", "scripts/wfsuite/"].filter((dir) => names.has(dir + "main.lua"));
+  const roots = ["", "grsuite/", "scripts/grsuite/"].filter((dir) => names.has(dir + "main.lua"));
   return roots.length === 1 ? roots[0] : null;
 }
 
 /**
  * The packages a ZIP's layout matches: those whose required files it holds, after the same root
  * folder normalisation the installer applies to that package (an Ethos ZIP's package root becomes
- * scripts/wfsuite/). The same rule as the desktop app (standalone/core.py detect_packages).
+ * scripts/grsuite/). The same rule as the desktop app (standalone/core.py detect_packages).
  */
 export function detectPackages(paths: readonly string[]): PackageId[] {
   const names = new Set(paths.map(key));
@@ -65,7 +65,7 @@ export function detectPackages(paths: readonly string[]): PackageId[] {
     if (policy.id === "ethos-suite") {
       const root = findEthosRoot(names);
       if (root === null) return false;
-      present = new Set([...names].filter((name) => name.startsWith(root)).map((name) => key("scripts/wfsuite/" + name.slice(root.length))));
+      present = new Set([...names].filter((name) => name.startsWith(root)).map((name) => key("scripts/grsuite/" + name.slice(root.length))));
     }
     return policy.requiredFiles.every((required) => present.has(key(required)));
   }).map((policy) => policy.id);

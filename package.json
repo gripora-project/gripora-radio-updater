@@ -1,9 +1,9 @@
 {
-  "name": "wingflight-radio-updater",
+  "name": "gripora-radio-updater",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Installer and updater for the Wingflight software on a radio's card",
+  "description": "Installer and updater for the Gripora software on a radio's card",
   "license": "GPL-3.0-only",
   "scripts": {
     "build": "tsc && node tools/copy-site.mjs",

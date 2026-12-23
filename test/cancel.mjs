@@ -8,7 +8,7 @@ import { countingRoot, edgetxCard, fieldCardFiles, localRelease, luaFiles, Movin
 // The Cancel button: the action stops after the current file or step. Before the journal is written
 // nothing is left on the card; after it, the journal stays and Resume finishes the installation.
 const packageFiles = { ...luaFiles };
-for (let i = 0; i < 6; i++) packageFiles["SCRIPTS/WF/MSP/module" + i + ".lua"] = "module " + i;
+for (let i = 0; i < 6; i++) packageFiles["SCRIPTS/GR/MSP/module" + i + ".lua"] = "module " + i;
 const suite = zipFiles(packageFiles), release = localRelease("lua-scripts", suite);
 
 /** A listener that presses Cancel when `when(progress)` first holds; returns the phases seen after. */
@@ -40,7 +40,7 @@ test("cancelled while comparing with the card, before staging: nothing is left o
   assert.equal(error.phase, "Comparing with the card");
   assert.equal(error.written, false);
   assert.deepEqual(card.operations, []);
-  assert.equal(await card.kind("WFUPDATE"), null);
+  assert.equal(await card.kind("GRUPDATE"), null);
 });
 
 test("cancelled during staging: it stops after the current file, the journal stays and Resume finishes", async () => {
@@ -52,29 +52,29 @@ test("cancelled during staging: it stops after the current file, the journal sta
   assert.equal(error.written, true);
   // The other workers finish the file they hold; no new phase starts.
   assert(after.every((line) => line.startsWith("Staging package")), after.join());
-  const staged = card.operations.filter(([op, path]) => op === "write" && path.startsWith("WFUPDATE/staging/")).length;
+  const staged = card.operations.filter(([op, path]) => op === "write" && path.startsWith("GRUPDATE/staging/")).length;
   assert(staged >= 2 && staged < Object.keys(packageFiles).length, "staged " + staged);
   assert.equal((await pendingTransaction(card)).phase, "staging");
   await resumeInstallation(card, suite);
-  assert.equal(await card.text("SCRIPTS/WF/MSP/test.lua"), "new code");
-  assert.equal(await card.kind("WFUPDATE"), null);
+  assert.equal(await card.text("SCRIPTS/GR/MSP/test.lua"), "new code");
+  assert.equal(await card.kind("GRUPDATE"), null);
 });
 
 test("cancelled while the journal goes to applying: no entry file is removed any more", async () => {
   const card = await edgetxCard(MovingCard), controller = new AbortController(), write = card.write.bind(card);
-  const entry = await card.text("SCRIPTS/TOOLS/wf.lua");
+  const entry = await card.text("SCRIPTS/TOOLS/gr.lua");
   card.write = async (path, bytes) => {
     await write(path, bytes);
-    if (path === "WFUPDATE/transaction.json" && new TextDecoder().decode(bytes).includes('"phase":"applying"')) controller.abort();
+    if (path === "GRUPDATE/transaction.json" && new TextDecoder().decode(bytes).includes('"phase":"applying"')) controller.abort();
   };
   const error = await installPackage(card, release, suite, () => {}, { signal: controller.signal }).catch((reason) => reason);
   assert(error instanceof Cancelled);
-  assert.equal(await card.text("SCRIPTS/TOOLS/wf.lua"), entry, "the old version still starts");
-  assert.equal(await card.text("WIDGETS/WfTool/main.luac"), "old widget bytecode");
+  assert.equal(await card.text("SCRIPTS/TOOLS/gr.lua"), entry, "the old version still starts");
+  assert.equal(await card.text("WIDGETS/GrTool/main.luac"), "old widget bytecode");
   card.write = write;
   assert.equal((await pendingTransaction(card)).phase, "applying");
   await resumeInstallation(card);
-  assert.equal(await card.text("SCRIPTS/TOOLS/wf.lua"), packageFiles["SCRIPTS/TOOLS/wf.lua"]);
+  assert.equal(await card.text("SCRIPTS/TOOLS/gr.lua"), packageFiles["SCRIPTS/TOOLS/gr.lua"]);
   assert.equal(await pendingTransaction(card), null);
 });
 
@@ -87,9 +87,9 @@ test("cancelled while applying: the journal says applying and Resume finishes wi
   assert.equal(error.written, true);
   assert.equal((await pendingTransaction(card)).phase, "applying");
   await resumeInstallation(card);
-  assert.equal(await card.text("SCRIPTS/WF/MSP/test.lua"), "new code");
-  assert.equal(await card.text("SCRIPTS/TOOLS/wf.lua"), packageFiles["SCRIPTS/TOOLS/wf.lua"]);
-  assert.equal(await card.text("SCRIPTS/WF/settings.lua"), "pilot settings");
+  assert.equal(await card.text("SCRIPTS/GR/MSP/test.lua"), "new code");
+  assert.equal(await card.text("SCRIPTS/TOOLS/gr.lua"), packageFiles["SCRIPTS/TOOLS/gr.lua"]);
+  assert.equal(await card.text("SCRIPTS/GR/settings.lua"), "pilot settings");
   assert.equal(await pendingTransaction(card), null);
 });
 
@@ -107,7 +107,7 @@ test("a discard that has begun to remove files runs to its end", async () => {
   const second = cancelWhen((progress) => progress.phase === "Removing temporary files" && progress.done === 1);
   await cancelInstallation(card, second.listener, { signal: second.signal });
   assert(second.signal.aborted);
-  assert.equal(await card.kind("WFUPDATE"), null);
+  assert.equal(await card.kind("GRUPDATE"), null);
 });
 
 test("the text of a stop names the packages installed before it, and Resume where it is needed", () => {
@@ -123,7 +123,7 @@ test("Cancel in the last read of a recognition stops before the journal, and in 
   const { BrowserCardStore } = await import("../dist/app/browser-store.js");
   const lines = [];
   try {
-    for (const last of ["wf.lua", "transaction.json"]) {
+    for (const last of ["gr.lua", "transaction.json"]) {
       const controller = new AbortController();
       let armed = false;
       const { root } = countingRoot(fieldCardFiles, { onRead: (name) => { if (armed && name === last) controller.abort(); } });
@@ -151,5 +151,5 @@ test("a resume can be cancelled too and resumed again", async () => {
   assert.equal(error.written, true);
   assert.equal((await pendingTransaction(card)).phase, "applying");
   await resumeInstallation(card);
-  assert.equal(await card.text("SCRIPTS/WF/MSP/test.lua"), "new code");
+  assert.equal(await card.text("SCRIPTS/GR/MSP/test.lua"), "new code");
 });

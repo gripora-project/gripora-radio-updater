@@ -11,6 +11,7 @@ from app import App, catalogue_path
 from core import CardStore, Catalogue
 from development import Branch
 from i18n import t
+from self_test import with_snapshots
 
 
 class StandingRow(unittest.TestCase):
@@ -28,7 +29,7 @@ class StandingRow(unittest.TestCase):
         self.addCleanup(i18n.load, "en")
         i18n.load("en")
         i18n.store_setting("systemTab", "Ethos")  # the rows of the Ethos suite, which has languages
-        catalogue = Catalogue(catalogue_path())
+        catalogue = with_snapshots(Catalogue(catalogue_path()))
         first = next(row for row in catalogue.releases if row["packageId"] == "ethos-suite")
         rows = [("2.4.0-RC1", "candidate", "en"), ("2.3.0.1", "release", "en"), ("2.3.0", "release", "en"), ("2.3.0", "release", "de"),
                 ("2.2.0", "release", "en")]

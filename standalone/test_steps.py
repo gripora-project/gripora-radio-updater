@@ -11,11 +11,11 @@ from unittest.mock import patch
 import i18n
 from app import App, catalogue_path
 from core import CardStore, Catalogue, Installer, local_release, recognise
-from self_test import CATALOGUE, EDGE_CARD, ETHOS, ETHOS_CARD, SUITE, archive, populate
+from self_test import CATALOGUE, EDGE_CARD, ETHOS, ETHOS_CARD, SUITE, archive, populate, with_snapshots
 from steps import Run, duration, end_state, grouped
 
-FILES = sum(path != "SCRIPTS/WF/settings.lua" for path in SUITE)  # the pilot's settings are left out of a package
-ENTRIES = 2  # SCRIPTS/TOOLS/wf.lua and SCRIPTS/FUNCTIONS/wfbg.lua, written again on every installation
+FILES = sum(path != "SCRIPTS/GR/settings.lua" for path in SUITE)  # the pilot's settings are left out of a package
+ENTRIES = 2  # SCRIPTS/TOOLS/gr.lua and SCRIPTS/FUNCTIONS/grbg.lua, written again on every installation
 MARKS = {"open": "o", "running": ">", "done": "x", "failed": "!", "stopped": "-"}
 
 
@@ -62,7 +62,7 @@ class OnTheCard(unittest.TestCase):
 
     def watched(self, run, action, broken=None):
         """Runs an action and holds every sentence about the card against the card at that event."""
-        entry = self.root / "SCRIPTS/TOOLS/wf.lua"
+        entry = self.root / "SCRIPTS/TOOLS/gr.lua"
         before, states, store = entry.read_bytes() if entry.exists() else None, [], CardStore(self.root)
         write = store.write
 
@@ -76,7 +76,7 @@ class OnTheCard(unittest.TestCase):
             run.observe(phase, done, total, installer.journal)
             state = run.card_state()
             states.append(state)
-            path = self.root / "WFUPDATE/transaction.json"
+            path = self.root / "GRUPDATE/transaction.json"
             journal = json.loads(path.read_text(encoding="utf-8"))["phase"] if path.exists() else None
             if state == "untouched":
                 self.assertIsNone(journal, phase)
@@ -94,7 +94,7 @@ class OnTheCard(unittest.TestCase):
 
     def test_what_the_display_says_about_the_card_is_true_of_the_card(self):
         run = Run("staged", installed=True)
-        _, states, error = self.watched(run, lambda i: i.install(self.release, self.data), lambda path: path.startswith("WFUPDATE/staging/SCRIPTS/WF"))
+        _, states, error = self.watched(run, lambda i: i.install(self.release, self.data), lambda path: path.startswith("GRUPDATE/staging/SCRIPTS/GR"))
         self.assertIsNotNone(error)
         self.assertEqual(states, ["untouched", "oldWorks"])
         run = Run("resume", installed=True, journal="staging")
@@ -112,7 +112,7 @@ class OnTheCard(unittest.TestCase):
         self.assertEqual(installer.total, FILES)
 
     def test_the_summary_counts_what_the_installation_did_to_the_card(self):
-        (self.root / "SCRIPTS/TOOLS/wf.luac").write_bytes(b"old bytecode")
+        (self.root / "SCRIPTS/TOOLS/gr.luac").write_bytes(b"old bytecode")
         for again in (False, True):
             before = self.files()
             installer, _, error = self.watched(Run("staged", installed=True), lambda i: i.install(self.release, self.data))
@@ -129,10 +129,10 @@ class OnTheCard(unittest.TestCase):
         with patch.object(CardStore, "clear_tree", side_effect=OSError("card gone")):
             _, _, error = self.watched(run, lambda i: i.install(self.release, self.data))
         self.assertIsNotNone(error)
-        journal = self.root / "WFUPDATE/transaction.json"
+        journal = self.root / "GRUPDATE/transaction.json"
         self.assertEqual(json.loads(journal.read_text(encoding="utf-8"))["phase"], "complete")
         self.assertEqual(end_state("complete", True, True, run.checked), "end.finished", "checked by this run")
-        name = next(path for path in SUITE if path.startswith("SCRIPTS/WF/lib/"))
+        name = next(path for path in SUITE if path.startswith("SCRIPTS/GR/lib/"))
         (self.root / name).write_bytes(b"damaged")
         run, seen = Run("resume", installed=True, journal="complete"), []
         installer = Installer(self.policies, CardStore(self.root), lambda phase, done, total, _detail: (run.observe(phase, done, total, "complete"), seen.append(run.card_state())))
@@ -149,7 +149,7 @@ class OnTheCard(unittest.TestCase):
     def test_a_removed_file_counts_once_also_an_entry_file_inside_a_folder_of_the_package(self):
         with tempfile.TemporaryDirectory() as folder:
             root, data = Path(folder), archive(ETHOS)
-            populate(root, dict(ETHOS_CARD, **{"scripts/wfsuite/main.luac": "cached old main"}))
+            populate(root, dict(ETHOS_CARD, **{"scripts/grsuite/main.luac": "cached old main"}))
             before = {path for path in root.rglob("*") if path.is_file()}
             installer = Installer(self.policies, CardStore(root))
             installer.install(local_release("ethos-suite", "x.zip", data), data)
@@ -157,7 +157,7 @@ class OnTheCard(unittest.TestCase):
 
     def test_a_file_replaced_after_the_check_counts_as_replaced(self):
         self.watched(Run("staged"), lambda i: i.install(self.release, self.data))
-        name = next(path for path in SUITE if path.startswith("SCRIPTS/WF/lib/"))
+        name = next(path for path in SUITE if path.startswith("SCRIPTS/GR/lib/"))
         path = self.root / name
         path.write_bytes(b"x" * path.stat().st_size)
         installer, _, error = self.watched(Run("staged", installed=True), lambda i: i.install(self.release, self.data))
@@ -179,7 +179,7 @@ class Window(unittest.TestCase):
         self.dialog.start()
         i18n.load("en")
         populate(Path(self.card.name), EDGE_CARD)
-        self.app = App(self.root, Catalogue(catalogue_path()), first=False)
+        self.app = App(self.root, with_snapshots(Catalogue(catalogue_path())), first=False)
         self.root.after(10, self.app.poll)
         self.app.store = CardStore(self.card.name)
         self.app.info = recognise(self.app.store)
@@ -258,7 +258,7 @@ class Window(unittest.TestCase):
         self.root.update()
 
         def broken(installer, *_):
-            raise OSError(22, "The device is not ready", "WFUPDATE/staging/SCRIPTS/WF/widgets/dashboard/roll_icons/dark/" + "flight_tuning_" * 5 + "icon.png")
+            raise OSError(22, "The device is not ready", "GRUPDATE/staging/SCRIPTS/GR/widgets/dashboard/roll_icons/dark/" + "flight_tuning_" * 5 + "icon.png")
         with patch.object(Installer, "verify_code", broken):
             self.install()
             self.wait(lambda: not self.app.busy)
@@ -321,7 +321,7 @@ class Window(unittest.TestCase):
         self.assertIsNone(self.app.pending)
 
     def test_cancel_pressed_as_the_download_ends_installs_nothing(self):
-        # Wingflight has published snapshots only so far: they are offered with test versions.
+        # Gripora has published snapshots only so far: they are offered with test versions.
         with patch("app.discover_version_entries", return_value=[]):
             self.app.include_test.set(True)
             self.app.toggle_test()

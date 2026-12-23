@@ -108,7 +108,7 @@ class ActionBar(unittest.TestCase):
         self.root.geometry("900x700")
         gate = threading.Event()
         self.app.worker(lambda: gate.wait(10), stop=threading.Event())
-        self.app.status.set("Staging package (7/2009) — " + "SCRIPTS/WF/app/pages/airplane_setup/gfx/light/" * 4)
+        self.app.status.set("Staging package (7/2009) — " + "SCRIPTS/GR/app/pages/airplane_setup/gfx/light/" * 4)
         self.root.update()
         button, line = self.app.stop_button, self.app.stop_button.master
         self.assertTrue(button.winfo_ismapped())
@@ -161,7 +161,7 @@ class ActionBar(unittest.TestCase):
 
     def test_the_card_is_not_read_while_the_next_step_writes_to_it(self):
         """The install starts from the download's callback; reading the card then met a half-made
-        WFUPDATE folder and dropped the card."""
+        GRUPDATE folder and dropped the card."""
         gate, during, reads = threading.Event(), [], []
 
         def read(store, *_):

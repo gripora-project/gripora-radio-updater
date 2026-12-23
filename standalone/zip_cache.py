@@ -13,10 +13,10 @@ from diagnostics import debug
 
 def cache_folder():
     if sys.platform == "win32":
-        return Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Wingflight Radio Updater" / "zips"
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Gripora Radio Updater" / "zips"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Caches" / "Wingflight Radio Updater" / "zips"
-    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "wingflight-updater" / "zips"
+        return Path.home() / "Library" / "Caches" / "Gripora Radio Updater" / "zips"
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "gripora-updater" / "zips"
 
 
 class ZipCache:

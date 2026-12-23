@@ -46,12 +46,11 @@ async function publish(release, bytes, { optional = false } = {}) {
   console.log(release.packageId, release.tag, release.language, prepared.files.length + " files", release.sha256);
 }
 
-// The offline preview uses two assets captured and independently checked against
+// The offline preview uses one asset captured and independently checked against
 // GitHub's published release digests. It is not the scheduled release catalogue.
 async function preview() {
   const sources = [
-    { packageId: "lua-scripts", tag: "snapshot/0.0.46", asset: "wingflight-lua-edgetx-snapshot-0.0.46.zip", source: "wingflight-lua-edgetx-snapshot-0.0.46.zip", sha256: "a7008128eac35cbfc7e70af9e8f2a5ede83e10005eb4de56afcedcde72753037", githubAssetId: 898070425 },
-    { packageId: "ethos-suite", tag: "snapshot/0.0.46", asset: "wingflight-lua-ethos-suite-0.0.46-en.zip", source: "wingflight-lua-ethos-suite-0.0.46-en.zip", sha256: "3e2efbce754e808a66bc2e7007188903e194759cf4e9472471b9e627cc2f6500", githubAssetId: 898071129 }
+    { packageId: "ethos-suite", tag: "snapshot/0.0.5", asset: "gripora-lua-ethos-suite-0.0.5-en.zip", source: "gripora-lua-ethos-suite-0.0.5-en.zip", sha256: "790138616871ef76cbf6ab682640a9076503957201d5698c48aee3dc4eabc4ea", githubAssetId: 778501961 }
   ];
   for (const { source, ...metadata } of sources) {
     const bytes = await readFile(path.join(root, "packages", source));

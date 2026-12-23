@@ -92,7 +92,7 @@ export interface CardStore {
   move?(from: string, to: string): Promise<void>;
   /** Whether move() can work here at all; asked once before files are moved. */
   canMove?(): boolean;
-  /** Remove one of the updater's own folders (WFUPDATE/staging, WFUPDATE/native-writes) in one walk, calling removed() per file. */
+  /** Remove one of the updater's own folders (GRUPDATE/staging, GRUPDATE/native-writes) in one walk, calling removed() per file. */
   removeTree?(path: string, removed: () => void): Promise<void>;
   /** Runs one operation (a recognition, an installation, a resume, a cancel) with what the store
    * learns about the card kept for its duration only; nested calls share it. */

@@ -1,4 +1,4 @@
-"""The desktop app's colours and fonts, taken from the Wingflight Configurator's light theme
+"""The desktop app's colours and fonts, taken from the Gripora Configurator's light theme
 (the same values as the :root variables in site/style.css), so the app and the web page look
 alike. Change a colour here and there together."""
 import tkinter as tk
@@ -8,9 +8,9 @@ CHROME = "#202428"          # header bar
 CHROME_FG = "#dce1e5"
 CHROME_MUTED = "#969fa6"
 CHROME_BORDER = "#373e43"
-ACCENT = "#d51a1a"          # Wingflight brand red
-ACCENT_DARK = "#b61616"
-ACCENT_SOFT = "#fdecec"
+ACCENT = "#f04400"          # Gripora brand orange
+ACCENT_DARK = "#cc3a00"
+ACCENT_SOFT = "#ffefe8"
 BG = "#f1f2f3"
 SURFACE = "#ffffff"
 SUNKEN = "#f9fafa"

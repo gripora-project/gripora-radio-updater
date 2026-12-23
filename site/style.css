@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
-/* The Wingflight Configurator's light theme; standalone/theme.py holds the same values. */
-:root{color-scheme:light;--bg:#f1f2f3;--surface:#fff;--text:#131516;--muted:#545c64;--line:#e3e6e8;--border:#bcc2c7;--accent:#d51a1a;--accent-dark:#b61616;--soft:#fdecec;--danger:#c4291e;--warn:#8a5300;--success:#197040;--chrome:#202428;--chrome-fg:#dce1e5;--chrome-muted:#969fa6;--chrome-border:#373e43}
+/* The Gripora Configurator's light theme; standalone/theme.py holds the same values. */
+:root{color-scheme:light;--bg:#f1f2f3;--surface:#fff;--text:#131516;--muted:#545c64;--line:#e3e6e8;--border:#bcc2c7;--accent:#f04400;--accent-dark:#cc3a00;--soft:#ffefe8;--danger:#c4291e;--warn:#8a5300;--success:#197040;--chrome:#202428;--chrome-fg:#dce1e5;--chrome-muted:#969fa6;--chrome-border:#373e43}
 html{font-family:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55;color:var(--text);background:var(--bg)}
 body{margin:0;min-height:100vh}
 .topbar{background:var(--chrome);color:#fff}

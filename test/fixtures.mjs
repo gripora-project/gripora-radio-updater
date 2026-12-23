@@ -99,9 +99,9 @@ export class MemoryCard {
 
 // A card that can rename a file into place, as Chromium's FileSystemHandle.move() does.
 export class MovingCard extends MemoryCard {
-  probed = null; // the size of the last space probe (WFUPDATE/reserve.bin)
+  probed = null; // the size of the last space probe (GRUPDATE/reserve.bin)
   async write(path, bytes) {
-    if (path === "WFUPDATE/reserve.bin") this.probed = bytes.length;
+    if (path === "GRUPDATE/reserve.bin") this.probed = bytes.length;
     return super.write(path, bytes);
   }
   async move(from, to) {
@@ -123,30 +123,30 @@ export class MovingCard extends MemoryCard {
 }
 
 export const luaFiles = {
-  "SCRIPTS/TOOLS/wf.lua": "new tool",
-  "SCRIPTS/WF/wf.lua": 'luaVersion = "1.0.0"',
-  "SCRIPTS/WF/settings.lua": "package defaults",
-  "SCRIPTS/WF/MSP/test.lua": "new code",
-  "SCRIPTS/FUNCTIONS/wfbg.lua": "new background",
-  "WIDGETS/WfStats/main.lua": "new widget",
-  "WIDGETS/WfTool/main.lua": "new tool widget"
+  "SCRIPTS/TOOLS/gr.lua": "new tool",
+  "SCRIPTS/GR/gr.lua": 'luaVersion = "1.0.0"',
+  "SCRIPTS/GR/settings.lua": "package defaults",
+  "SCRIPTS/GR/MSP/test.lua": "new code",
+  "SCRIPTS/FUNCTIONS/grbg.lua": "new background",
+  "WIDGETS/GrStats/main.lua": "new widget",
+  "WIDGETS/GrTool/main.lua": "new tool widget"
 };
 /** The Lua Scripts with a few more modules: the package most engine tests install. */
-export const scriptsFiles = { ...luaFiles, "SCRIPTS/WF/MSP/feature.lua": "new code", "SCRIPTS/WF/LCD/page.lua": "new page" };
+export const scriptsFiles = { ...luaFiles, "SCRIPTS/GR/MSP/feature.lua": "new code", "SCRIPTS/GR/LCD/page.lua": "new page" };
 export const ethosFiles = {
-  "ethos_lua_manifest.json": JSON.stringify({ manifestVersion: 1, key: "org.wingflight.ethos-suite", folder: "wfsuite", files: ["**"] }),
+  "ethos_lua_manifest.json": JSON.stringify({ manifestVersion: 1, key: "org.gripora.ethos-suite", folder: "grsuite", files: ["**"] }),
   "main.lua": 'local version = {major = 1, minor = 0, revision = 0, suffix = ""}',
   "lib/code.lua": "new code",
   "audio/en/beep.wav": "new sound"
 };
 
-/** The layout the Wingflight Ethos packages are published in: the manifest at the ZIP root beside wfsuite/. */
+/** The layout the Gripora Ethos packages are published in: the manifest at the ZIP root beside grsuite/. */
 export const publishedEthosFiles = {
-  "ethos_lua_manifest.json": JSON.stringify({ manifestVersion: 1, name: "Wingflight Lua Ethos Suite", key: "org.wingflight.ethos-suite",
-    version: "1.0.0", folder: "wfsuite", files: ["wfsuite/**"] }),
-  "wfsuite/main.lua": 'local version = {major = 2, minor = 3, revision = 1, suffix = "1.0.0"}',
-  "wfsuite/lib/code.lua": "new code",
-  "wfsuite/audio/en/beep.wav": "new sound"
+  "ethos_lua_manifest.json": JSON.stringify({ manifestVersion: 1, name: "Gripora Lua Ethos Suite", key: "org.gripora.ethos-suite",
+    version: "1.0.0", folder: "grsuite", files: ["grsuite/**"] }),
+  "grsuite/main.lua": 'local version = {major = 2, minor = 3, revision = 1, suffix = "1.0.0"}',
+  "grsuite/lib/code.lua": "new code",
+  "grsuite/audio/en/beep.wav": "new sound"
 };
 
 export async function edgetxCard(Card = MemoryCard) {
@@ -154,10 +154,10 @@ export async function edgetxCard(Card = MemoryCard) {
   await card.put("RADIO/radio.yml", "board: tx16smk3\nsemver: 2.12.6\n");
   await card.put("MODELS/model.yml", "pilot model");
   await card.put("SCRIPTS/TOOLS/other.lua", "other tool");
-  await card.put("SCRIPTS/WF/settings.lua", "pilot settings");
-  await card.put("SCRIPTS/WF/old.lua", "obsolete");
-  await card.put("SCRIPTS/TOOLS/wf.lua", "old tool");
-  await card.put("WIDGETS/WfTool/main.luac", "old widget bytecode");
+  await card.put("SCRIPTS/GR/settings.lua", "pilot settings");
+  await card.put("SCRIPTS/GR/old.lua", "obsolete");
+  await card.put("SCRIPTS/TOOLS/gr.lua", "old tool");
+  await card.put("WIDGETS/GrTool/main.luac", "old widget bytecode");
   await card.put("SOUNDS/custom.wav", "custom sound");
   card.operations = [];
   return card;
@@ -165,9 +165,9 @@ export async function edgetxCard(Card = MemoryCard) {
 export async function ethosCard() {
   const card = new MemoryCard();
   await card.put("sdcard.cpuid", "marker");
-  await card.put("scripts/wfsuite/main.lua", "local version = {major=0, minor=9, revision=0}");
-  await card.put("scripts/wfsuite/main.luac", "cached old main");
-  await card.put("scripts/wfsuite/lib/obsolete.lua", "old code");
+  await card.put("scripts/grsuite/main.lua", "local version = {major=0, minor=9, revision=0}");
+  await card.put("scripts/grsuite/main.luac", "cached old main");
+  await card.put("scripts/grsuite/lib/obsolete.lua", "old code");
   await card.put("scripts/other/main.lua", "other script");
   await card.put("models/model.bin", "pilot model");
   card.operations = [];
@@ -183,24 +183,24 @@ export const fieldCardFiles = {
   "THEMES/EdgeTX/theme.yml": "theme", "CROSSFIRE/crsf.bin": "crsf", "EEPROM/eeprom.bin": "eeprom",
   "FIRMWARE/fw.bin": "fw", "BACKUP/backup.bin": "backup", "DOCS/readme.txt": "docs",
   "edgetx.sdcard.version": "v2.12", "fonts.txt": "fonts",
-  "SCRIPTS/TOOLS/wf.lua": "wf tool",
+  "SCRIPTS/TOOLS/gr.lua": "gr tool",
   "SCRIPTS/TOOLS/other1.lua": "tool", "SCRIPTS/TOOLS/other2.lua": "tool", "SCRIPTS/TOOLS/other3.lua": "tool",
   "SCRIPTS/TOOLS/other4.lua": "tool", "SCRIPTS/TOOLS/other5.lua": "tool", "SCRIPTS/TOOLS/other6.lua": "tool",
   "SCRIPTS/TOOLS/other7.lua": "tool",
-  "SCRIPTS/WF/wf.lua": 'luaVersion = "0.0.46"',
-  "SCRIPTS/WF/settings.lua": "settings",
-  "SCRIPTS/FUNCTIONS/wfbg.lua": "bg", "SCRIPTS/MIXES/mix.lua": "mix", "SCRIPTS/TELEMETRY/telem.lua": "telem",
+  "SCRIPTS/GR/gr.lua": 'luaVersion = "0.0.46"',
+  "SCRIPTS/GR/settings.lua": "settings",
+  "SCRIPTS/FUNCTIONS/grbg.lua": "bg", "SCRIPTS/MIXES/mix.lua": "mix", "SCRIPTS/TELEMETRY/telem.lua": "telem",
   "SCRIPTS/WIZARD/wizard.lua": "wizard",
-  "WIDGETS/WfStats/main.lua": "widget", "WIDGETS/WfTool/main.lua": "tool widget",
+  "WIDGETS/GrStats/main.lua": "widget", "WIDGETS/GrTool/main.lua": "tool widget",
   "TEMPLATES/1.Wing/wing.yml": "template",
-  "SOUNDS/wf/multibeep.wav": "beep", "SOUNDS/wf/warn.wav": "warn", "SOUNDS/wf/beep.wav": "beep",
-  "SOUNDS/wf/en/stat/alerts/telemetrylost.wav": "alert", "SOUNDS/wf/en/stat/alerts/current.wav": "alert",
+  "SOUNDS/gr/multibeep.wav": "beep", "SOUNDS/gr/warn.wav": "warn", "SOUNDS/gr/beep.wav": "beep",
+  "SOUNDS/gr/en/stat/alerts/telemetrylost.wav": "alert", "SOUNDS/gr/en/stat/alerts/current.wav": "alert",
   "SOUNDS/en/system/hello.wav": "hello"
 };
 export const fieldEthosFiles = {
   "sdcard.cpuid": "marker", "radio.bin": "radio",
-  "scripts/wfsuite/main.lua": 'local version = {major = 2, minor = 3, revision = 0, suffix = ""}',
-  "scripts/wfsuite/audio/en/beep.wav": "beep", "scripts/wfsuite/lib/code.lua": "code",
+  "scripts/grsuite/main.lua": 'local version = {major = 2, minor = 3, revision = 0, suffix = ""}',
+  "scripts/grsuite/audio/en/beep.wav": "beep", "scripts/grsuite/lib/code.lua": "code",
   "scripts/other/main.lua": "other", "models/model.bin": "model", "bitmaps/logo.bmp": "logo", "audio/en/beep.wav": "beep"
 };
 

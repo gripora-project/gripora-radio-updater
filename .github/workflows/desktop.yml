@@ -62,12 +62,12 @@ jobs:
         shell: bash
         run: |
           cd artifacts/python-desktop-*/
-          if [ "$(cat wingflight-updater-*.sha256 | tr -cd '\r' | wc -c)" -ne 0 ]; then echo "CRLF in checksum file" >&2; exit 1; fi
-          if command -v sha256sum >/dev/null; then sha256sum -c wingflight-updater-*.sha256; else shasum -a 256 -c wingflight-updater-*.sha256; fi
+          if [ "$(cat gripora-updater-*.sha256 | tr -cd '\r' | wc -c)" -ne 0 ]; then echo "CRLF in checksum file" >&2; exit 1; fi
+          if command -v sha256sum >/dev/null; then sha256sum -c gripora-updater-*.sha256; else shasum -a 256 -c gripora-updater-*.sha256; fi
       - uses: actions/upload-artifact@v7
         with:
           name: updater-${{ matrix.target }}
           path: |
-            artifacts/python-desktop-*/wingflight-updater-*.zip
-            artifacts/python-desktop-*/wingflight-updater-*.sha256
+            artifacts/python-desktop-*/gripora-updater-*.zip
+            artifacts/python-desktop-*/gripora-updater-*.sha256
           if-no-files-found: error

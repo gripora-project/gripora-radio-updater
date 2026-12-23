@@ -26,10 +26,10 @@ MAX_SOURCE_EXPANDED = 512 * 1024 * 1024
 COMMIT = re.compile(r"[0-9a-f]{40}")
 LOCALE = re.compile(r"[a-z]{2}(?:-[a-z]{2})?")
 TEXT_EXTENSIONS = (".lua", ".ts", ".tsx", ".js", ".jsx", ".json", ".md", ".txt")
-PROVENANCE = "wingflight-build.json"
+PROVENANCE = "gripora-build.json"
 OFFICIAL = {
-    "lua-scripts": "WingFlight/wingflight-lua-edgetx",
-    "ethos-suite": "WingFlight/wingflight-lua-ethos-suite",
+    "lua-scripts": "gripora-project/gripora-lua-edgetx",
+    "ethos-suite": "gripora-project/gripora-lua-ethos-suite",
 }
 VERSION_TABLE = re.compile(
     r'(version\s*=\s*\{[^}]*major\s*=\s*(\d+)\s*,\s*minor\s*=\s*(\d+)\s*,\s*'
@@ -175,12 +175,12 @@ def layout_from_names(package, names):
     names = set(names)
     if package == "lua-scripts":
         for prefix in ("src/", ""):
-            if {prefix + "SCRIPTS/TOOLS/wf.lua", prefix + "SCRIPTS/WF/wf.lua"} <= names:
-                return "wf", prefix
+            if {prefix + "SCRIPTS/TOOLS/gr.lua", prefix + "SCRIPTS/GR/gr.lua"} <= names:
+                return "gr", prefix
     elif package == "ethos-suite":
-        for prefix in ("src/wfsuite", "scripts/wfsuite", "wfsuite"):
+        for prefix in ("src/grsuite", "scripts/grsuite", "grsuite"):
             if prefix + "/main.lua" in names:
-                modern = prefix + "/i18n/en.json" in names or (prefix == "src/wfsuite" and "bin/i18n/json/en.json" in names)
+                modern = prefix + "/i18n/en.json" in names or (prefix == "src/grsuite" and "bin/i18n/json/en.json" in names)
                 return ("ethos-source" if modern else "ethos-legacy"), prefix
     raise ValueError("This branch does not contain a recognised source layout.")
 
@@ -188,7 +188,7 @@ def layout_from_names(package, names):
 def languages_from_names(package, names):
     names = set(names)
     layout, root = layout_from_names(package, names)
-    if layout in ("wf", "ethos-legacy"):
+    if layout in ("gr", "ethos-legacy"):
         return ["all"]
     prefix, suffix = root + "/i18n/", ".json"
     available = {name[len(prefix):-len(suffix)] for name in names
@@ -294,8 +294,8 @@ def build_lua_scripts(tree, branch, layout, root):
     files = {}
     tree.copy(files, root + "SCRIPTS", "SCRIPTS")
     tree.copy(files, root + "WIDGETS", "WIDGETS")
-    core = "SCRIPTS/WF"
-    path, pattern = core + "/wf.lua", r'(luaVersion\s*=\s*")([^"]+)(")'
+    core = "SCRIPTS/GR"
+    path, pattern = core + "/gr.lua", r'(luaVersion\s*=\s*")([^"]+)(")'
     match = re.search(pattern, files[path].decode("utf-8")) if path in files else None
     if not match or not re.fullmatch(r"[0-9][0-9A-Za-z.-]{0,40}", match[2]):
         raise ValueError("Cannot determine the Lua Scripts source version.")
@@ -329,7 +329,7 @@ def build_ethos(tree, branch, layout, root, language):
     tree.copy(files, root, "")
     main = files["main.lua"].decode("utf-8")
     installed_folder = re.search(r'\bbaseDir\s*=\s*"([^"]+)"', main)
-    if installed_folder and installed_folder[1] != "wfsuite":
+    if installed_folder and installed_folder[1] != "grsuite":
         raise ValueError("Unsupported Ethos install folder.")
     version_table = VERSION_TABLE.search(main)
     if version_table:
@@ -377,8 +377,8 @@ def build_ethos(tree, branch, layout, root, language):
         elif not any(path.startswith("audio/en/") for path in files):
             raise ValueError("The source branch lacks the required Ethos sound pack.")
         files["ethos_lua_manifest.json"] = json_bytes({
-            "manifestVersion": 1, "name": "Wingflight Lua Ethos Suite",
-            "key": "org.wingflight.ethos-suite", "version": base, "folder": "wfsuite",
+            "manifestVersion": 1, "name": "Gripora Lua Ethos Suite",
+            "key": "org.gripora.ethos-suite", "version": base, "folder": "grsuite",
             "files": ["**"]})
     return files, version, "", unresolved
 
@@ -439,10 +439,10 @@ def download_and_build(policies, package, branch, language, progress=lambda *_: 
     if policies[package]["repository"] != repo:
         raise ValueError("Development repository differs from the reviewed policy.")
     url = f"https://codeload.github.com/{repo}/zip/{branch.commit}"
-    with tempfile.TemporaryDirectory(prefix="wingflight-source-") as directory:
+    with tempfile.TemporaryDirectory(prefix="gripora-source-") as directory:
         path = Path(directory) / "source.zip"
         progress("Downloading selected source commit", 0, 0, branch.commit[:12])
-        request = Request(url, headers={"User-Agent": "Wingflight-Updater"})
+        request = Request(url, headers={"User-Agent": "Gripora-Updater"})
 
         def download():
             with urlopen(request, timeout=120) as response, path.open("wb") as target:
@@ -482,8 +482,8 @@ def top_level(paths):
 
 # Where an exported development ZIP keeps its provenance, per package.
 DEVELOPMENT_ROOTS = {
-    "lua-scripts": ("SCRIPTS/WF/",),
-    "ethos-suite": ("", "wfsuite/", "scripts/wfsuite/"),
+    "lua-scripts": ("SCRIPTS/GR/",),
+    "ethos-suite": ("", "grsuite/", "scripts/grsuite/"),
 }
 
 

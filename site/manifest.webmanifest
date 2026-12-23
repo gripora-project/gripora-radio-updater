@@ -1,7 +1,7 @@
 {
-  "name": "Wingflight Updater",
-  "short_name": "WF Updater",
-  "description": "Install and update the Wingflight software on a radio's card from the browser.",
+  "name": "Gripora Updater",
+  "short_name": "GR Updater",
+  "description": "Install and update the Gripora software on a radio's card from the browser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

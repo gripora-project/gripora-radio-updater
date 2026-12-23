@@ -8,7 +8,7 @@ import { identify } from "./recognise.js";
 import { Cancelled, SpaceError, inOperation, listFiles, matchesFile, requireFile, writeVerified } from "./store.js";
 import { debug, note, traced } from "./trace.js";
 
-export const WORKSPACE = "WFUPDATE";
+export const WORKSPACE = "GRUPDATE";
 const STATE = WORKSPACE + "/transaction.json";
 const STAGING = WORKSPACE + "/staging";
 const RESERVE = WORKSPACE + "/reserve.bin";
@@ -61,7 +61,7 @@ export async function pendingTransaction(store: CardStore): Promise<Transaction 
     // folder only ever holds temporary copies, and the next cleanup removes it.
     if (entries.length === 1 && key(entries[0].name) === "native-writes" && entries[0].kind === "directory" &&
         (await store.list(SCRATCH)).every((entry) => entry.kind === "file")) return null;
-    throw new Error("Unrecognised WFUPDATE folder. Leave it intact and inspect it before updating.");
+    throw new Error("Unrecognised GRUPDATE folder. Leave it intact and inspect it before updating.");
   }
   if (state.length > maxStateBytes) throw new Error("Updater state exceeds its size limit.");
   try { return validateTransaction(JSON.parse(decoder.decode(state))); }
@@ -448,7 +448,7 @@ async function cleanup(store: CardStore, listener: ProgressListener): Promise<vo
   await store.remove(RESERVE); // written by older versions of the page
   const remaining = await store.list(WORKSPACE);
   if (remaining.some((entry) => key(entry.name) !== "transaction.json" && key(entry.name) !== "transaction.json.crswap")) {
-    throw new Error("Unexpected files remain in WFUPDATE; inspect them before clearing the transaction.");
+    throw new Error("Unexpected files remain in GRUPDATE; inspect them before clearing the transaction.");
   }
   await store.remove(STATE + ".crswap");
   await store.remove(STATE);

@@ -34,11 +34,11 @@ class SpaceTests(unittest.TestCase):
             with patch.object(core.shutil, "disk_usage", return_value=Usage(10**9, 10**9, 0)):
                 with self.assertRaisesRegex(ValueError, r"Not enough free space on the card: \d+ MB more are needed\."):
                     Installer(policies, store).install(release, data)
-            old = store.read("SCRIPTS/WF/wf.lua")
+            old = store.read("SCRIPTS/GR/gr.lua")
             self.assertNotIn(SHA[:12].encode(), old)
-            self.assertIsNone(store.kind("WFUPDATE"), "nothing was written, so there is nothing to resume")
+            self.assertIsNone(store.kind("GRUPDATE"), "nothing was written, so there is nothing to resume")
             Installer(policies, store).install(release, data)
-            self.assertIn(SHA[:12].encode(), store.read("SCRIPTS/WF/wf.lua"))
+            self.assertIn(SHA[:12].encode(), store.read("SCRIPTS/GR/gr.lua"))
 
     def test_the_pilots_text_names_what_is_needed_and_what_is_missing(self):
         mib = 1024 * 1024

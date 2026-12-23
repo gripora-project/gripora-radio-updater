@@ -1,4 +1,4 @@
-// Makes the page installable as an app and opens it offline, as the Wingflight
+// Makes the page installable as an app and opens it offline, as the Gripora
 // Configurator's web build does. The build (tools/copy-site.mjs) stamps the version
 // and the list of files, so each deploy drops the previous build's cache.
 //
@@ -6,7 +6,7 @@
 // falls back to the last copy; release ZIPs and GitHub are never cached here, because
 // every download is checked against its SHA-256 anyway and they are large.
 
-const CACHE_PREFIX = `wingflight-updater@${self.registration.scope}@`;
+const CACHE_PREFIX = `gripora-updater@${self.registration.scope}@`;
 const CACHE_VERSION = `${CACHE_PREFIX}__UPDATER_VERSION__`;
 const APP_SHELL = __APP_SHELL__;
 const CATALOGUE = new URL("catalog.json", self.registration.scope).pathname;

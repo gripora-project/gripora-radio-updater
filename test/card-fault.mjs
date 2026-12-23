@@ -5,8 +5,8 @@ import { BrowserCardStore, setRetryPauses } from "../dist/app/browser-store.js";
 import { SourceMissing } from "../dist/app/transaction.js";
 
 test("a failed read-back or a refused file call points to the card, anything else does not", () => {
-  assert(mayBeCardFault(new Error("File verification failed: SCRIPTS/WF/wf.lua")));
-  assert(!mayBeCardFault(new SourceMissing("File verification failed: WFUPDATE/staging/a")));
+  assert(mayBeCardFault(new Error("File verification failed: SCRIPTS/GR/gr.lua")));
+  assert(!mayBeCardFault(new SourceMissing("File verification failed: GRUPDATE/staging/a")));
   assert(!mayBeCardFault(new DOMException("full", "QuotaExceededError")));
   assert(!mayBeCardFault(new Error("Select the root of a EdgeTX radio card.")));
 });

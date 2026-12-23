@@ -11,7 +11,7 @@ function version(text: string | null, patterns: RegExp[]): string | null {
 }
 
 // The version a package names in its own files, read the same way from a card and from a ZIP.
-/** Wingflight Suite for Ethos: scripts/wfsuite/main.lua (major, minor, revision and an optional suffix).
+/** Gripora Suite for Ethos: scripts/grsuite/main.lua (major, minor, revision and an optional suffix).
  * The published releases write the whole version into the suffix (suffix = "2.3.1-20260908"
  * beside revision = 0); a suffix that is a version of its own is the version. 2.1 and the first
  * candidates of 2.2.0 name it as config.Version instead. */
@@ -21,10 +21,10 @@ export function ethosVersion(mainLua: string | null): { version: string | null; 
   if (plain && suffix && /^\d+\.\d+/.test(suffix)) return { version: suffix, suffix };
   return { version: plain ? plain + (suffix ? (suffix.startsWith("-") ? suffix : "-" + suffix) : "") : pick(mainLua, /config\.Version\s*=\s*"([^"]+)"/), suffix };
 }
-/** Wingflight Lua Scripts: SCRIPTS/WF/wf.lua (luaVersion). Packages up to 0.0.46 carry the "2.3.0" they
- * inherited from Rotorflight, which names no Wingflight version: it counts as none. */
-export const scriptsVersion = (wfLua: string | null) => {
-  const found = pick(wfLua, /luaVersion\s*=\s*"([^"]+)"/);
+/** Gripora Lua Scripts: SCRIPTS/GR/gr.lua (luaVersion). Packages carry the "2.3.0" they
+ * inherited from Rotorflight, which names no Gripora version: it counts as none. */
+export const scriptsVersion = (grLua: string | null) => {
+  const found = pick(grLua, /luaVersion\s*=\s*"([^"]+)"/);
   return found === "2.3.0" ? null : found;
 };
 /** Stands for the text of a version file that is there and cannot be read; no pattern finds a version in it. */
@@ -143,14 +143,14 @@ async function recogniseCard(card: CardView): Promise<CardInfo> {
   if (result.system === "EdgeTX") {
     // SCRIPTS is listed once: it says whether the Lua Scripts are there at all.
     await card.list("SCRIPTS");
-    if (await card.has("SCRIPTS/WF", "directory")) {
-      const wf = await card.evidence("SCRIPTS/WF/wf.lua");
-      // A wf.lua is the package's; a SCRIPTS/WF without one is named as left over.
-      if (wf !== null) result.packages.push({ id: "lua-scripts", version: scriptsVersion(wf), language: "all", build: null });
-      else result.leftovers.push("SCRIPTS/WF");
+    if (await card.has("SCRIPTS/GR", "directory")) {
+      const gr = await card.evidence("SCRIPTS/GR/gr.lua");
+      // A gr.lua is the package's; a SCRIPTS/GR without one is named as left over.
+      if (gr !== null) result.packages.push({ id: "lua-scripts", version: scriptsVersion(gr), language: "all", build: null });
+      else result.leftovers.push("SCRIPTS/GR");
     }
   } else if (result.system === "Ethos") {
-    const layout = "scripts/wfsuite";
+    const layout = "scripts/grsuite";
     await card.list("scripts");
     const main = await card.evidence(layout + "/main.lua");
     if (main !== null) {

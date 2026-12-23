@@ -21,10 +21,10 @@ def folder():
 def settings_path():
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA") or Path.home())
-        return base / "Wingflight Radio Updater" / "settings.json"
+        return base / "Gripora Radio Updater" / "settings.json"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Wingflight Radio Updater" / "settings.json"
-    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "wingflight-updater" / "settings.json"
+        return Path.home() / "Library" / "Application Support" / "Gripora Radio Updater" / "settings.json"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gripora-updater" / "settings.json"
 
 
 def system_languages():

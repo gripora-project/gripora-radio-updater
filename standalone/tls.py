@@ -22,7 +22,7 @@ def check(url="https://api.github.com/"):
     """Open one HTTPS connection and report; used by --check-tls."""
     from urllib.request import Request, urlopen
     try:
-        with urlopen(Request(url, headers={"User-Agent": "Wingflight-Updater"}), timeout=20) as response:
+        with urlopen(Request(url, headers={"User-Agent": "Gripora-Updater"}), timeout=20) as response:
             print(f"TLS OK: {url} HTTP {response.status} via {ACTIVE}")
             return 0
     except Exception as error:

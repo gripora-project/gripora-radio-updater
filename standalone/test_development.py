@@ -15,19 +15,19 @@ from self_test import CATALOGUE, EDGE_CARD, FaultStore, populate
 SHA = "1234567890abcdef1234567890abcdef12345678"
 BRANCH = Branch("feature/test-branch", SHA)
 LUA = {
-    "src/SCRIPTS/TOOLS/wf.lua": "return 1",
-    "src/SCRIPTS/WF/wf.lua": 'luaVersion = "2.3.0.1"',
-    "src/SCRIPTS/WF/settings.lua": "new default",
+    "src/SCRIPTS/TOOLS/gr.lua": "return 1",
+    "src/SCRIPTS/GR/gr.lua": 'luaVersion = "2.3.0.1"',
+    "src/SCRIPTS/GR/settings.lua": "new default",
 }
 ETHOS = {
-    "src/wfsuite/main.lua": 'local version = {major = 2, minor = 3, revision = 1, suffix = ""}',
-    "src/wfsuite/lib/build_info.lua": 'build_info.version = {major = 2, minor = 3, revision = 1, suffix = ""}',
-    "src/wfsuite/i18n/en.json": json.dumps({"foo": {"english": "Hello"}}),
-    "src/wfsuite/lib/code.lua": 'return "@i18n(foo)@", "@i18n(missing)@"',
-    "src/wfsuite/audio/en/beep.wav": b"tone",
+    "src/grsuite/main.lua": 'local version = {major = 2, minor = 3, revision = 1, suffix = ""}',
+    "src/grsuite/lib/build_info.lua": 'build_info.version = {major = 2, minor = 3, revision = 1, suffix = ""}',
+    "src/grsuite/i18n/en.json": json.dumps({"foo": {"english": "Hello"}}),
+    "src/grsuite/lib/code.lua": 'return "@i18n(foo)@", "@i18n(missing)@"',
+    "src/grsuite/audio/en/beep.wav": b"tone",
 }
 def source_archive(package, files, commit=SHA):
-    prefix = {"lua-scripts": "wingflight-lua-edgetx", "ethos-suite": "wingflight-lua-ethos-suite"}[package] + "-" + commit + "/"
+    prefix = {"lua-scripts": "gripora-lua-edgetx", "ethos-suite": "gripora-lua-ethos-suite"}[package] + "-" + commit + "/"
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, value in files.items():
@@ -58,14 +58,14 @@ class DevelopmentTests(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(source_archive("lua-scripts", LUA, "a" * 40))) as archive:
             with self.assertRaisesRegex(ValueError, "selected commit"):
                 SourceTree(archive, "lua-scripts", SHA)
-        malicious = dict(LUA, **{"src/SCRIPTS/WF/../../MODELS/pilot.yml": "bad"})
+        malicious = dict(LUA, **{"src/SCRIPTS/GR/../../MODELS/pilot.yml": "bad"})
         with self.assertRaises(ValueError):
             build_archive(self.policies, "lua-scripts", BRANCH, "all", source_archive("lua-scripts", malicious))
 
     def test_source_download_uses_sha_only(self):
         class Response(io.BytesIO):
             def geturl(self):
-                return "https://codeload.github.com/WingFlight/wingflight-lua-edgetx/zip/" + SHA
+                return "https://codeload.github.com/gripora-project/gripora-lua-edgetx/zip/" + SHA
         data = source_archive("lua-scripts", LUA)
         with patch("development.urlopen", return_value=Response(data)) as get:
             release, generated = download_and_build(self.policies, "lua-scripts", BRANCH, "all")
@@ -85,14 +85,14 @@ class DevelopmentTests(unittest.TestCase):
             populate(root, EDGE_CARD)
             store = FaultStore(root)
             installer = Installer(self.policies, store)
-            store.fault = lambda path: path.startswith("WFUPDATE/staging/") and path.endswith("wf.lua")
+            store.fault = lambda path: path.startswith("GRUPDATE/staging/") and path.endswith("gr.lua")
             with self.assertRaises(OSError):
                 installer.install(release, data)
             self.assertEqual(installer.pending()["release"]["sourceBuild"]["commit"], SHA)
             store.fault = None
             installer.resume(repeated)
             self.assertIn(SHA[:12], recognise(store)["packages"]["lua-scripts"][0])
-            self.assertEqual(store.read("SCRIPTS/WF/settings.lua"), b"pilot settings")
+            self.assertEqual(store.read("SCRIPTS/GR/settings.lua"), b"pilot settings")
             self.assertIsNone(installer.pending())
 
     def test_local_zip_entered_sha256_must_match(self):
@@ -114,26 +114,26 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual(warning, {"keys": 1, "occurrences": 1, "examples": ["missing"]})
         records, contents, _ = prepare(policy_for_release(self.policies, release), release, data)
         self.assertGreater(len(records), 0)
-        self.assertIn(b'Hello', contents["scripts/wfsuite/lib/code.lua"])
-        self.assertIn(b'@i18n(missing)@', contents["scripts/wfsuite/lib/code.lua"])
-        self.assertIn(SHA[:12].encode(), contents["scripts/wfsuite/lib/build_info.lua"])
+        self.assertIn(b'Hello', contents["scripts/grsuite/lib/code.lua"])
+        self.assertIn(b'@i18n(missing)@', contents["scripts/grsuite/lib/code.lua"])
+        self.assertIn(SHA[:12].encode(), contents["scripts/grsuite/lib/build_info.lua"])
 
-    def test_ethos_build_carries_the_wingflight_manifest(self):
+    def test_ethos_build_carries_the_gripora_manifest(self):
         release, data = build_archive(self.policies, "ethos-suite", BRANCH, "en", source_archive("ethos-suite", ETHOS))
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             manifest = json.loads(archive.read("ethos_lua_manifest.json"))
             names = archive.namelist()
         self.assertEqual((manifest["key"], manifest["folder"], manifest["files"]),
-                         ("org.wingflight.ethos-suite", "wfsuite", ["**"]))
+                         ("org.gripora.ethos-suite", "grsuite", ["**"]))
         self.assertEqual(detect_packages(self.policies, names), ["ethos-suite"])
 
     def test_lua_scripts_build_names_its_commit(self):
         release, data = build_archive(self.policies, "lua-scripts", BRANCH, "all", source_archive("lua-scripts", LUA))
-        self.assertEqual(release["sourceBuild"]["layout"], "wf")
+        self.assertEqual(release["sourceBuild"]["layout"], "gr")
         self.assertTrue(release["version"].startswith("2.3.0.1-feature-test-branch-" + SHA[:12]), release["version"])
         _, contents, _ = prepare(policy_for_release(self.policies, release), release, data)
-        self.assertIn(release["version"].encode(), contents["SCRIPTS/WF/wf.lua"])
-        self.assertNotIn("SCRIPTS/WF/settings.lua", contents, "the pilot's settings are never installed over")
+        self.assertIn(release["version"].encode(), contents["SCRIPTS/GR/gr.lua"])
+        self.assertNotIn("SCRIPTS/GR/settings.lua", contents, "the pilot's settings are never installed over")
 
 
 if __name__ == "__main__":

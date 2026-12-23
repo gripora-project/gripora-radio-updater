@@ -1,5 +1,5 @@
 {
- "app.title": "Wingflight Updater",
+ "app.title": "Gripora Updater",
  "header.subtitle": "Software-Updater für Sender",
  "header.refresh": "Katalog aktualisieren",
  "header.development": "Master / Branches",
@@ -130,7 +130,7 @@
  "error.exactOriginal": "Wähle genau das ursprüngliche ZIP.",
  "error.originalUnavailable": "Das ursprüngliche ZIP ist nicht im Katalog. Wähle die ursprüngliche Datei.",
  "help.manualTitle": "Manuelle ZIP-Installation",
- "help.manualText": "Mit „ZIP herunterladen“ wird ein veröffentlichtes Paket geprüft und gespeichert. Für EdgeTX sichere deine Karte und entpacke die Software in ihren obersten Ordner; die Benutzer- und Einstellungsordner des Pakets müssen dabei erhalten bleiben. Für Ethos nutze den Installer für lokale Pakete der Ethos Suite oder entpacke die App nach scripts/wfsuite. Wirf die Karte danach über das Betriebssystem aus.",
+ "help.manualText": "Mit „ZIP herunterladen“ wird ein veröffentlichtes Paket geprüft und gespeichert. Für EdgeTX sichere deine Karte und entpacke die Software in ihren obersten Ordner; die Benutzer- und Einstellungsordner des Pakets müssen dabei erhalten bleiben. Für Ethos nutze den Installer für lokale Pakete der Ethos Suite oder entpacke die App nach scripts/grsuite. Wirf die Karte danach über das Betriebssystem aus.",
  "footer.permission": "Der Zugriff auf die Karte braucht deine Erlaubnis.",
  "development.title": "Entwicklungsversionen — Master und Branches",
  "development.heading": "Eine Entwicklungsversion aus dem GitHub-Quellcode bauen",

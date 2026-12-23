@@ -99,10 +99,10 @@ test("with the debug log on, an installation names every step with its file or c
   const log = lines.join("\n");
   for (const pattern of [/^Install lua-scripts 1\.0\.0 \(fixture\.zip, \d+ bytes\)$/m, /^checking the card \| \d+ ms$/m,
     /^Unpacked \d+ files; package layout checked \(lua-scripts\)$/m, /^Archive: \d+ files, 1 protected left out; SHA-256 and size match$/m,
-    /^Unchanged: \d+ of \d+ files$/m, /^Journal: phase staging \(\d+ files\)$/m, /^stage SCRIPTS\/WF\/wf\.lua: written \(\d+ bytes\)$/m,
+    /^Unchanged: \d+ of \d+ files$/m, /^Journal: phase staging \(\d+ files\)$/m, /^stage SCRIPTS\/GR\/gr\.lua: written \(\d+ bytes\)$/m,
     /^Staging package: \d+ files \| \d+ ms$/m, /^Space check: \d+ bytes needed/m,
-    /^Journal: phase applying/m, /^remove obsolete SCRIPTS\/WF\/old\.lua$/m, /^place SCRIPTS\/WF\/wf\.lua: copied$/m,
-    /^restore entry SCRIPTS\/TOOLS\/wf\.lua: copied$/m, /^Verifying installation: \d+ files \| \d+ ms$/m, /^Journal: phase complete/m,
+    /^Journal: phase applying/m, /^remove obsolete SCRIPTS\/GR\/old\.lua$/m, /^place SCRIPTS\/GR\/gr\.lua: copied$/m,
+    /^restore entry SCRIPTS\/TOOLS\/gr\.lua: copied$/m, /^Verifying installation: \d+ files \| \d+ ms$/m, /^Journal: phase complete/m,
     /^Cleanup: \d+ temporary files$/m]) assert.match(log, pattern);
   assert.doesNotMatch(log, /new code|pilot settings/, "no file contents");
 });

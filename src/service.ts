@@ -33,7 +33,7 @@ export class UpdaterService {
   async select(signal?: AbortSignal): Promise<CardSession | null> {
     if (this.native) return this.native.select();
     note("Opening the folder picker");
-    const root = await window.showDirectoryPicker({ mode: "readwrite", id: "wingflight-card" });
+    const root = await window.showDirectoryPicker({ mode: "readwrite", id: "gripora-card" });
     const permission = await root.queryPermission?.({ mode: "readwrite" }).catch((error: unknown) => String(error));
     note("Folder chosen: " + root.name + " | write permission: " + (permission ?? "not reported"));
     const candidate = new BrowserCardStore(root);
@@ -95,7 +95,7 @@ export class UpdaterService {
 
   private async locked(work: () => Promise<void>): Promise<void> {
     if (!navigator.locks) { await work(); return; }
-    await navigator.locks.request("wingflight-updater", { mode: "exclusive", ifAvailable: true }, async (lock) => {
+    await navigator.locks.request("gripora-updater", { mode: "exclusive", ifAvailable: true }, async (lock) => {
       if (!lock) throw new Error("Another updater tab is busy. Close it before continuing.");
       await work();
     });

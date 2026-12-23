@@ -62,7 +62,7 @@ class Steps(unittest.TestCase):
 
     def test_an_installation_names_every_step_with_its_file_or_count(self):
         catalogue = Catalogue(catalogue_path())
-        data = archive(dict(LUA, **{"SCRIPTS/WF/wf.lua": 'luaVersion = "1.0.0"'}))
+        data = archive(dict(LUA, **{"SCRIPTS/GR/gr.lua": 'luaVersion = "1.0.0"'}))
         with tempfile.TemporaryDirectory() as directory:
             populate(Path(directory), EDGE_CARD)
             diagnostics.set_verbose(True)
@@ -71,10 +71,10 @@ class Steps(unittest.TestCase):
         for pattern in (r"^Install lua-scripts 1\.0\.0 \(fixture\.zip, \d+ bytes\)$", r"^checking the card \| \d+ ms$",
                         r"^read RADIO/radio\.yml \| \d+ ms$", r"^Unpacked \d+ files; package layout checked \(lua-scripts\)$",
                         r"^Archive: \d+ files, 1 protected left out; SHA-256 and size match$", r"^Unchanged: \d+ of \d+ files$",
-                        r"^Journal: phase staging \(\d+ files\)$", r"^stage SCRIPTS/WF/wf\.lua: written \(\d+ bytes\)$",
+                        r"^Journal: phase staging \(\d+ files\)$", r"^stage SCRIPTS/GR/gr\.lua: written \(\d+ bytes\)$",
                         r"^Staging package: \d+ files \| \d+ ms$", r"^Space check: \d+ bytes needed",
-                        r"^Journal: phase applying", r"^remove obsolete SCRIPTS/WF/old\.lua$", r"^place SCRIPTS/WF/wf\.lua: moved$",
-                        r"^restore entry SCRIPTS/TOOLS/wf\.lua: copied$", r"^Verifying installation: \d+ files \| \d+ ms$",
+                        r"^Journal: phase applying", r"^remove obsolete SCRIPTS/GR/old\.lua$", r"^place SCRIPTS/GR/gr\.lua: moved$",
+                        r"^restore entry SCRIPTS/TOOLS/gr\.lua: copied$", r"^Verifying installation: \d+ files \| \d+ ms$",
                         r"^Journal: phase complete", r"^Cleanup: \d+ temporary files$"):
             self.assertRegex(log, re.compile(pattern, re.M))
         self.assertNotIn("pilot settings", log, "no file contents")
